@@ -3,9 +3,7 @@
 -- Jalankan SETELAH schema_mysql.sql
 -- Aman dijalankan berulang kali.
 --
--- PENTING: data di bawah hanya CONTOH. Ganti dengan tempat makan
--- sungguhan (nama, jenis, harga rata-rata per orang, alamat)
--- sebelum demo.
+-- Harga = perkiraan rata-rata per orang (rupiah), isi dari tim.
 -- =====================================================
 
 USE splitbill;
@@ -26,20 +24,16 @@ DELETE FROM restaurants;
 ALTER TABLE restaurants AUTO_INCREMENT = 1;
 
 INSERT INTO restaurants (name, cuisine, avg_price, address) VALUES
-  ('[CONTOH] Rumah Makan Padang A',   'Nasi Padang',    30000,  NULL),
-  ('[CONTOH] Warung Ayam Penyet B',   'Ayam & Bebek',   25000,  NULL),
-  ('[CONTOH] Bebek Goreng C',         'Ayam & Bebek',   35000,  NULL),
-  ('[CONTOH] Bakso Pak D',            'Mie & Bakso',    20000,  NULL),
-  ('[CONTOH] Mie Ayam E',             'Mie & Bakso',    18000,  NULL),
-  ('[CONTOH] Seafood Kaki Lima F',    'Seafood',        60000,  NULL),
-  ('[CONTOH] Resto Seafood G',        'Seafood',       100000,  NULL),
-  ('[CONTOH] Ramen H',                'Jepang',         55000,  NULL),
-  ('[CONTOH] Sushi I',                'Jepang',         90000,  NULL),
-  ('[CONTOH] Kafe J',                 'Kafe & Dessert', 45000,  NULL),
-  ('[CONTOH] Kopi dan Roti K',        'Kafe & Dessert', 35000,  NULL),
-  ('[CONTOH] Fast Food L',            'Fast Food',      40000,  NULL),
-  ('[CONTOH] Sate dan Soto M',        'Sate & Soto',    28000,  NULL),
-  ('[CONTOH] Steak N',                'Western',       120000,  NULL);
+  ('Sicile',          'Western',      250000, NULL),
+  ('Seba Izakaya',    'Jepang',       175000, NULL),
+  ('Pancious',        'Western',      125000, NULL),
+  ('Zenbu',           'Jepang',        87500, NULL),
+  ('Kimukatsu',       'Jepang',        75000, NULL),
+  ('Din Tai Fung',    'Chinese',      137500, NULL),
+  ('Bakmi GM',        'Mie & Bakso',   62500, NULL),
+  ('Pho Ba Ba',       'Vietnam',      137500, NULL),
+  ('Karubi Maru',     'Jepang',        87500, NULL),
+  ('Sushi Hiro',      'Jepang',       175000, NULL);
 
 -- Cek hasilnya:
 -- SELECT cuisine, COUNT(*) AS jumlah, MIN(avg_price) AS termurah, MAX(avg_price) AS termahal

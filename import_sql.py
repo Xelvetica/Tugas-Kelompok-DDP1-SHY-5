@@ -8,8 +8,13 @@ Cara pakai (koneksi dibaca dari .env / environment variable, sama seperti data.p
     python import_sql.py database
 
 "database" adalah nama folder tempat schema_mysql.sql, seed.sql, dan
-restaurants.sql berada. Jalankan SEKALI pada database yang masih kosong.
-Kalau gagal di tengah jalan, hapus database splitbill di cloud lalu ulangi.
+restaurants.sql berada.
+
+Kalau database splitbill sudah ada (misalnya import sebelumnya gagal di
+tengah jalan atau sudah pernah dijalankan), ulangi dari nol dengan:
+    python import_sql.py database --reset
+
+PERINGATAN: --reset MENGHAPUS database splitbill beserta seluruh isinya.
 """
 
 import pathlib
@@ -35,10 +40,15 @@ def split_statements(text):
     return [s.strip() for s in cleaned.split(";") if s.strip()]
 
 
-def main(folder):
+def main(folder, reset=False):
     conn = data.get_conn(with_db=False)
     try:
         with conn.cursor() as cur:
+            if reset:
+                # Hapus database lama (beserta isinya) supaya import mulai dari nol
+                cur.execute("DROP DATABASE IF EXISTS splitbill")
+                conn.commit()
+                print("Database splitbill lama dihapus")
             for name in FILES:
                 path = pathlib.Path(folder) / name
                 statements = split_statements(path.read_text(encoding="utf-8"))
@@ -51,4 +61,5 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "database")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(args[0] if args else "database", reset="--reset" in sys.argv)

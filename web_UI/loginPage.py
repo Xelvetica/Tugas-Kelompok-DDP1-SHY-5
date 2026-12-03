@@ -51,3 +51,31 @@ if "logged in" not in st.session_state:
     st.session_state.logged_in = False
 if "user_info" not in st.session_state:
     st.session_state.user_info = {}
+
+#login page GUI
+def login_page():
+    st.title('SplitBill - Sign in')
+    st.write('Create an account')
+
+    with st.form('Login_form'):
+        name = st.text_input('Display Name', placeholder='John Doe')
+        email = st.text_input('Email')
+        phone = st.text_input('Phone Number')
+        submit = st.form_submit_button('Continue')
+
+        if submit:
+            clean_name = name.strip()
+            clean_email = email.strip()
+            clean_phone = phone.strip()
+
+            if not clean_name or not clean_email or not clean_phone:
+                st.error('Please fill in your credentials')
+                return
+
+            user_data, status, err_msg = login_register(
+                clean_name, clean_email, clean_phone
+            )
+
+            if err_msg:
+                st.error(err_msg)
+                return

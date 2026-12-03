@@ -79,3 +79,19 @@ def login_page():
             if err_msg:
                 st.error(err_msg)
                 return
+
+            st.session_state.logged_in = True
+            st.session_state.user_info = user_data
+            st.rerun()
+
+#main app
+def main_app():
+    user = st.session_state.user_info
+    st.sidebar.success(f'Signed in as **{user['name']}**')
+    st.sidebar.caption(f'User ID: **{user['id']}** | {user['email']}')
+
+
+if not st.session_state.logged_in:
+    login_page()
+else:
+    main_app()

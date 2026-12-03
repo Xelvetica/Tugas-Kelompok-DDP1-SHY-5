@@ -1,0 +1,12 @@
+[theme]
+font = 'CircularStd'
+
+[[theme.fontFace]]
+family = 'CircularStd'
+url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Book.otf"
+style = 'normal'
+
+[[theme.fontFace]]
+family = 'CircularStd'
+url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Bold.otf"
+style = 'normal'

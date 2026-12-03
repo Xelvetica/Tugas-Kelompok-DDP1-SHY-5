@@ -4,7 +4,7 @@ import mysql.connector as sql
 from mysql.connector import Error
 
 def get_db_connection():
-    return sql.connector.connect(
+    return sql.connect(
         host='localhost',
         user='root',
         password='',
@@ -19,14 +19,16 @@ def login_register(name, email, phone):
 
         #checking if email exists
         cursor.execute(
-            'SELECT ID, name, email, phone FROM users WHERE email = %s', (email,)
+            'SELECT id, name, email, phone FROM users WHERE email = %s',
+            (email,),
         )
-        existing_user = cursor.fetchnon()
+        existing_user = cursor.fetchone()
 
         #updating user data
         if existing_user:
             cursor.execute(
-                "UPDATE users SET name = %s, phone = %s WHERE id = %s"
+                "UPDATE users SET name = %s, phone = %s WHERE id = %s",
+                (name, phone, existing_user['id'])
             )
             conn.commit()
             existing_user['name'] = name
@@ -35,8 +37,16 @@ def login_register(name, email, phone):
 
         #new user
         cursor.execute(
-            "INSERT INTO users (name, email, phone) VALUES (%s, %s, %s)", (name, email, phone)
+            "INSERT INTO users (name, email, phone) VALUES (%s, %s, %s)", (name, email, phone), 
         )
+        conn.commit()
+        new_user = {
+            'id': cursor.lastrowid,
+            'name': name,
+            'email': email,
+            'phone': phone,
+        }
+        return new_user, 'registered', None
 
     except Error as err:
         return None, None, f'Database error: {err}'

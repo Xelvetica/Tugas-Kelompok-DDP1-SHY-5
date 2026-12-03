@@ -100,6 +100,13 @@ def main_app():
     st.sidebar.success(f'Signed in as **{user['name']}**')
     st.sidebar.caption(f'User ID: **{user['id']}** | {user['email']}')
 
+def load_css(file_path):
+    with open(file_path, "r", encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+
+# Call this near the top of login.py
+load_css("style.css")
 
 if not st.session_state.logged_in:
     login_page()

@@ -3,13 +3,19 @@ enableStaticServing = true
 
 [theme]
 font = 'CircularStd'
+primaryColor = "#14B8A6"              # Turquoise accent (focus rings, sliders, active states)
+backgroundColor = "#0B1412"           # Deep dark forest-slate background
+secondaryBackgroundColor = "#11221E"  # Dark teal-green tint for form boxes & sidebar
+textColor = "#ECFEFF"
 
 [[theme.fontFace]]
 family = 'CircularStd'
 url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Book.otf"
+weight = 400
 style = 'normal'
 
 [[theme.fontFace]]
 family = 'CircularStd'
 url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Bold.otf"
+weight = 700
 style = 'normal'

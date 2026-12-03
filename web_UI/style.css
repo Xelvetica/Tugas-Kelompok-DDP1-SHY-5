@@ -1,0 +1,49 @@
+/* Form container card */
+div[data-testid="stForm"] {
+    background: linear-gradient(145deg, #0F2420 0%, #102A27 100%);
+    border: 1.5px solid #14B8A6;
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+}
+
+/* Text input boxes */
+div[data-testid="stTextInput"] input {
+    background-color: #0B1917 !important;
+    color: #F0FDFA !important;
+    border: 1px solid #2DD4BF !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    font-family: 'CircularStd', sans-serif !important;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Input focus glow */
+div[data-testid="stTextInput"] input:focus {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.35) !important;
+    outline: none !important;
+}
+
+/* Input labels */
+div[data-testid="stTextInput"] label p {
+    color: #99F6E4 !important;
+    font-weight: 600 !important;
+}
+
+/* Submit button ("Continue") */
+div[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(90deg, #10B981 0%, #06B6D4 100%) !important;
+    color: #042F2E !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.55rem 1.5rem !important;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+div[data-testid="stFormSubmitButton"] button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(20, 184, 166, 0.45) !important;
+    color: #022C22 !important;
+}

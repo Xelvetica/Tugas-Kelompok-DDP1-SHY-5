@@ -33,17 +33,33 @@ div[data-testid="stTextInput"] label p {
 }
 
 /* Tombol Submit ("Continue") */
+/* Semi-transparent green button adaptive to Light & Dark mode */
 div[data-testid="stFormSubmitButton"] button {
-    background: #10B981 0%, #06B6D4 100% !important;
-    color: #FFFFFF !important;
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: inherit !important;
+    border: 1.5px solid #10B981 !important;
+    font-family: 'CircularStd', sans-serif !important;
     font-weight: 700 !important;
-    border: none !important;
     border-radius: 10px !important;
     padding: 0.55rem 1.5rem !important;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
+/* Slightly stronger tint and glow on hover */
 div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: rgba(16, 185, 129, 0.35) !important;
+    border-color: #14B8A6 !important;
+    color: inherit !important;
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(20, 184, 166, 0.4) !important;
+}
+
+/* Subtle press state on click */
+div[data-testid="stFormSubmitButton"] button:active {
+    background-color: rgba(16, 185, 129, 0.45) !important;
+    transform: translateY(0px);
+}
+
+[data-testid="stAppViewContainer"] {
+    background-image: radial-gradient(rgba(20, 184, 166, 0.25) 2.5px, transparent 2.5px);
+    background-size: 24px 24px;
 }

@@ -68,9 +68,9 @@ def login_page():
     st.write('Create an account')
 
     with st.form('Login_form'):
-        name = st.text_input('Display Name', placeholder='John Doe')
-        email = st.text_input('Email')
-        phone = st.text_input('Phone Number')
+        name = st.text_input('Display Name', placeholder='e.g. John Doe')
+        email = st.text_input('Email', placeholder = 'e.g. johndoe@email.com')
+        phone = st.text_input('Phone Number', placeholder = 'e.g. 09123456789')
         submit = st.form_submit_button('Continue')
 
         if submit:

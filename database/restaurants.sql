@@ -36,10 +36,10 @@ INSERT INTO restaurants (name, cuisine, avg_price, address) VALUES
   ('Pho Ba Ba',       'Vietnam',      137500, NULL),
   ('Karubi Maru',     'Jepang',        87500, NULL),
   ('Sushi Hiro',      'Jepang',       175000, NULL),
-  ('Ayam Geprek & Susu (Preksu)', 'Ayam & Bebek',      25000, NULL),
+  ('Ayam Geprek & Susu (Preksu)', 'Ayam',      25000, NULL),
   ('Little Olie',                 'Fast Food',         37500, NULL),
   ('Sei Indonesia',               'Masakan Indonesia', 37500, NULL),
-  ('Ayam Geybok Bang Jarwo',      'Ayam & Bebek',      40000, NULL);
+  ('Ayam Geybok Bang Jarwo',      'Ayam',      40000, NULL);
 
 -- Cek hasilnya:
 -- SELECT cuisine, COUNT(*) AS jumlah, MIN(avg_price) AS termurah, MAX(avg_price) AS termahal

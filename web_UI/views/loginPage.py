@@ -3,6 +3,7 @@ import pandas as pd
 import pymysql
 from mysql.connector import Error
 import data
+import logic
 
 def get_db_connection():
     return pymysql.connect(

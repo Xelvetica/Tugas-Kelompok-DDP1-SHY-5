@@ -2,10 +2,13 @@ import streamlit as st
 import os
 import sys
 
-# Izinkan import data.py dari folder utama (root)
+# Izinkan import data.py dan logic.py dari folder utama (root)
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
+LOGIC_DIR = os.path.join(ROOT_DIR, "splitbill logic")
+
+for path in (ROOT_DIR, LOGIC_DIR):
+    if path not in sys.path:
+        sys.path.insert(0, path)
 
 # 1. Page configuration (must be the very first Streamlit command)
 st.set_page_config(page_title="SplitBill", layout="centered")

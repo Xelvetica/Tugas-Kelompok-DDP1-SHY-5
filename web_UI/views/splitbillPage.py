@@ -1,17 +1,9 @@
 import random
 import string
-import mysql.connector
-from mysql.connector import Error
+import pymysql
 import streamlit as st
 import data
-
-def get_db_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="",
-        database="splitbill",
-    )
+import logic
 
 
 def generate_share_code(length=6):
@@ -26,14 +18,14 @@ def save_full_bill(
     items,
     tax_amount,
     service_amount,
-    discount_amount,
     payer_name,
     total_paid,
+    hasil_split,
 ):
-    """Saves bill, participants, items, shares, payment, and calculated settlements in one transaction."""
+    """Saves bill, participants, items, shares, payment, and logic.py settlements."""
     conn = None
     try:
-        conn = get_db_connection()
+        conn = data.get_conn()
         cursor = conn.cursor()
 
         # 1. Insert into `bills`
@@ -41,16 +33,15 @@ def save_full_bill(
         cursor.execute(
             """
             INSERT INTO bills (owner_id, title, share_code, tax_amount, service_amount, discount_amount)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, 0)
             """,
-            (owner_id, title, share_code, tax_amount, service_amount, discount_amount),
+            (owner_id, title, share_code, tax_amount, service_amount),
         )
         bill_id = cursor.lastrowid
 
-        # 2. Insert into `participants` and map display_name -> participant_id
+        # 2. Insert into `participants`
         participant_map = {}
         for idx, p_name in enumerate(participant_names):
-            # Link the first participant (creator) to their `users.id`; guests get NULL
             linked_user_id = owner_id if idx == 0 else None
             cursor.execute(
                 "INSERT INTO participants (bill_id, user_id, display_name) VALUES (%s, %s, %s)",
@@ -58,66 +49,47 @@ def save_full_bill(
             )
             participant_map[p_name] = cursor.lastrowid
 
-        # Track how much each participant owes before tax/service/discount
-        raw_owed = {p_name: 0.0 for p_name in participant_names}
-        subtotal = 0.0
-
         # 3. Insert into `bill_items` and `item_shares`
         for item in items:
-            item_total = item["price"] * item["qty"]
-            subtotal += item_total
-
             cursor.execute(
                 "INSERT INTO bill_items (bill_id, name, price, qty) VALUES (%s, %s, %s, %s)",
                 (bill_id, item["name"], item["price"], item["qty"]),
             )
             item_id = cursor.lastrowid
-
-            shared_by = item["shared_by"]
-            split_cost = item_total / len(shared_by)
-
-            for p_name in shared_by:
-                raw_owed[p_name] += split_cost
+            for p_name in item["shared_by"]:
                 cursor.execute(
-                    "INSERT INTO item_shares (item_id, participant_id, units) VALUES (%s, %s, %s)",
-                    (item_id, participant_map[p_name], 1),
+                    "INSERT INTO item_shares (item_id, participant_id, units) VALUES (%s, %s, 1)",
+                    (item_id, participant_map[p_name]),
                 )
 
-        # 4. Insert into `payments` (who paid upfront)
+        # 4. Insert into `payments`
         payer_id = participant_map[payer_name]
         cursor.execute(
             "INSERT INTO payments (bill_id, paid_by, amount) VALUES (%s, %s, %s)",
             (bill_id, payer_id, total_paid),
         )
 
-        # 5. Distribute tax, service, and discount proportionally & save `settlements`
-        net_adjustments = tax_amount + service_amount - discount_amount
-        for p_name, base_cost in raw_owed.items():
-            if p_name == payer_name:
-                continue  # Payer doesn't owe themselves
-
-            share_ratio = (base_cost / subtotal) if subtotal > 0 else (1 / len(participant_names))
-            final_owed = round(base_cost + (net_adjustments * share_ratio))
-
-            if final_owed > 0:
-                cursor.execute(
-                    """
-                    INSERT INTO settlements (bill_id, from_id, to_id, amount, is_paid)
-                    VALUES (%s, %s, %s, %s, FALSE)
-                    """,
-                    (bill_id, participant_map[p_name], payer_id, final_owed),
-                )
+        # 5. Save `settlements` calculated by logic.py
+        for p_name, final_owed in hasil_split.items():
+            if p_name == payer_name or final_owed <= 0:
+                continue
+            cursor.execute(
+                """
+                INSERT INTO settlements (bill_id, from_id, to_id, amount, is_paid)
+                VALUES (%s, %s, %s, %s, FALSE)
+                """,
+                (bill_id, participant_map[p_name], payer_id, final_owed),
+            )
 
         conn.commit()
         return share_code, None
 
-    except Error as err:
+    except pymysql.MySQLError as err:
         if conn:
             conn.rollback()
         return None, f"Database error: {err}"
     finally:
-        if conn and conn.is_connected():
-            cursor.close()
+        if conn:
             conn.close()
 
 
@@ -146,7 +118,6 @@ def render_splitbill_dashboard(user):
             help="You are automatically included as the bill creator.",
         )
         guest_list = [g.strip() for g in guests_raw.split(",") if g.strip()]
-        # Creator is always first; remove duplicates while preserving order
         participants = list(dict.fromkeys([user["name"]] + guest_list))
         st.info(f"Splitting between ({len(participants)}): **{', '.join(participants)}**")
 
@@ -184,17 +155,55 @@ def render_splitbill_dashboard(user):
                 st.session_state.draft_items = []
                 st.rerun()
 
-        st.subheader("3. Tax, Service, Discount & Payer")
-        c_tax, c_srv, c_disc = st.columns(3)
-        tax_amt = c_tax.number_input("Tax (Rp)", min_value=0, step=1000)
-        srv_amt = c_srv.number_input("Service Charge (Rp)", min_value=0, step=1000)
-        disc_amt = c_disc.number_input("Discount (Rp)", min_value=0, step=1000)
+        st.subheader("3. Split Mode, Tax, Service & Payer")
+        split_mode = st.radio(
+            "Split Mode",
+            ["Bagi per Item", "Bagi Rata"],
+            horizontal=True,
+        )
 
+        c_tax, c_srv = st.columns(2)
+        pajak_persen = c_tax.number_input("Tax / PB1 (%)", min_value=0.0, value=10.0, step=1.0)
+        service_persen = c_srv.number_input("Service Charge (%)", min_value=0.0, value=5.0, step=1.0)
         payer = st.selectbox("Who paid the bill upfront?", participants)
 
-        subtotal = sum(it["price"] * it["qty"] for it in st.session_state.draft_items)
-        grand_total = max(0, subtotal + int(tax_amt) + int(srv_amt) - int(disc_amt))
-        st.metric("Grand Total", f"Rp {grand_total:,}")
+        # Format items for logic.py
+        logic_items = [
+            {
+                "nama": it["name"],
+                "harga": it["price"] * it["qty"],
+                "pemakan": it["shared_by"],
+            }
+            for it in st.session_state.draft_items
+        ]
+
+        hasil_split = {}
+        grand_total = 0
+        subtotal = sum(it["harga"] for it in logic_items)
+        service_rp = round(subtotal * service_persen / 100)
+        tax_rp = round((subtotal + service_rp) * pajak_persen / 100)
+
+        if logic_items:
+            per_item_result = logic.bagi_per_item(
+                logic_items,
+                participants,
+                pajak_persen=pajak_persen,
+                service_persen=service_persen,
+            )
+            grand_total = sum(per_item_result.values())
+
+            if split_mode == "Bagi Rata":
+                hasil_split = logic.bagi_rata(grand_total, participants)
+            else:
+                hasil_split = per_item_result
+
+            st.metric("Grand Total", f"Rp {grand_total:,}")
+            with st.expander("Preview Split Breakdown", expanded=True):
+                for nama, jumlah in hasil_split.items():
+                    status_txt = " (Payer)" if nama == payer else f" → owes {payer}"
+                    st.write(f"- **{nama}**: Rp {jumlah:,}{status_txt}")
+        else:
+            st.metric("Grand Total", "Rp 0")
 
         if st.button("Save & Calculate Split", type="primary"):
             if not bill_title.strip():
@@ -207,11 +216,11 @@ def render_splitbill_dashboard(user):
                     title=bill_title.strip(),
                     participant_names=participants,
                     items=st.session_state.draft_items,
-                    tax_amount=int(tax_amt),
-                    service_amount=int(srv_amt),
-                    discount_amount=int(disc_amt),
+                    tax_amount=tax_rp,
+                    service_amount=service_rp,
                     payer_name=payer,
                     total_paid=grand_total,
+                    hasil_split=hasil_split,
                 )
                 if err:
                     st.error(err)
@@ -221,53 +230,48 @@ def render_splitbill_dashboard(user):
 
     # --- TAB 2: VIEW BILLS & SETTLEMENTS ---
     with tab_history:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(
-            "SELECT id, title, share_code, status, created_at FROM bills WHERE owner_id = %s ORDER BY id DESC",
-            (user["id"],),
-        )
-        my_bills = cursor.fetchall()
+        conn = data.get_conn()
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, title, share_code, status, created_at FROM bills WHERE owner_id = %s ORDER BY id DESC",
+                (user["id"],),
+            )
+            my_bills = cursor.fetchall()
 
-        if not my_bills:
-            st.info("You haven't created any bills yet.")
-        else:
-            for b in my_bills:
-                with st.expander(f"{b['title']} — Code: {b['share_code']} ({b['status'].upper()})"):
-                    cursor.execute(
-                        """
-                        SELECT s.id, p_from.display_name AS debtor, p_to.display_name AS creditor,
-                               s.amount, s.is_paid
-                        FROM settlements s
-                        JOIN participants p_from ON s.from_id = p_from.id
-                        JOIN participants p_to ON s.to_id = p_to.id
-                        WHERE s.bill_id = %s
-                        """,
-                        (b["id"],),
-                    )
-                    debts = cursor.fetchall()
-                    if not debts:
-                        st.write("No debts recorded for this bill.")
-                    for d in debts:
-                        col_d, col_btn = st.columns([3, 1])
-                        status_label = "PAID" if d["is_paid"] else "UNPAID"
-                        col_d.write(
-                            f"**{d['debtor']}** owes **{d['creditor']}**: "
-                            f"**Rp {d['amount']:,}** (`{status_label}`)"
+            if not my_bills:
+                st.info("You haven't created any bills yet.")
+            else:
+                for b in my_bills:
+                    with st.expander(f"{b['title']} — Code: {b['share_code']} ({b['status'].upper()})"):
+                        cursor.execute(
+                            """
+                            SELECT s.id, p_from.display_name AS debtor, p_to.display_name AS creditor,
+                                   s.amount, s.is_paid
+                            FROM settlements s
+                            JOIN participants p_from ON s.from_id = p_from.id
+                            JOIN participants p_to ON s.to_id = p_to.id
+                            WHERE s.bill_id = %s
+                            """,
+                            (b["id"],),
                         )
-                        if not d["is_paid"]:
-                            if col_btn.button("Mark Paid", key=f"pay_{d['id']}"):
-                                cursor.execute(
-                                    "UPDATE settlements SET is_paid = TRUE, paid_at = NOW() WHERE id = %s",
-                                    (d["id"],),
-                                )
-                                conn.commit()
-                                st.rerun()
-
-        cursor.close()
+                        debts = cursor.fetchall()
+                        if not debts:
+                            st.write("No debts recorded for this bill.")
+                        for d in debts:
+                            col_d, col_btn = st.columns([3, 1])
+                            status_label = "PAID" if d["is_paid"] else "UNPAID"
+                            col_d.write(
+                                f"**{d['debtor']}** owes **{d['creditor']}**: "
+                                f"**Rp {d['amount']:,}** (`{status_label}`)"
+                            )
+                            if not d["is_paid"]:
+                                if col_btn.button("Mark Paid", key=f"pay_{d['id']}"):
+                                    data.mark_settlement_paid(d["id"], paid=True)
+                                    st.rerun()
         conn.close()
 
-# Guard against direct access if not logged in
+
+# Entry point guard
 if not st.session_state.get("logged_in"):
     st.switch_page("views/loginPage.py")
 else:

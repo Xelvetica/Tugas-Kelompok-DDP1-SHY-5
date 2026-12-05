@@ -63,3 +63,20 @@ div[data-testid="stFormSubmitButton"] button:active {
     background-image: radial-gradient(rgba(20, 184, 166, 0.25) 2.5px, transparent 2.5px);
     background-size: 24px 24px;
 }
+
+@font-face {
+    font-family: 'BrandFont';
+    src: url('app/static/Kinetic Bravely.ttf') format('truetype'); /* Use format('truetype') if .ttf */
+    font-weight: 700;
+    font-style: normal;
+}
+
+.brand-title {
+    font-family: 'BrandFont', sans-serif !important;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: #14B8A6;
+    line-height: 1.1;
+    margin-bottom: 0.25rem;
+}
+

@@ -2,10 +2,6 @@
 -- Tabel tempat makan (untuk fitur Pemilih Tempat Makan)
 -- Jalankan SETELAH schema_mysql.sql
 -- Aman dijalankan berulang kali.
---
--- PENTING: data di bawah hanya CONTOH. Ganti dengan tempat makan
--- sungguhan (nama, jenis, harga rata-rata per orang, alamat)
--- sebelum demo.
 -- =====================================================
 
 USE splitbill;
@@ -41,6 +37,6 @@ INSERT INTO restaurants (name, cuisine, avg_price, address) VALUES
   ('Sei Indonesia',               'Masakan Indonesia', 37500, NULL),
   ('Ayam Geybok Bang Jarwo',      'Ayam',      40000, NULL);
 
--- Cek hasilnya:
+-- Cek hasilnya (di SQL editor yahh):
 -- SELECT cuisine, COUNT(*) AS jumlah, MIN(avg_price) AS termurah, MAX(avg_price) AS termahal
 -- FROM restaurants GROUP BY cuisine;

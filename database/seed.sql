@@ -30,36 +30,36 @@ ALTER TABLE users        AUTO_INCREMENT = 1;
 -- Users (akun terdaftar)
 -- -----------------------------------------------------
 INSERT INTO users (id, name, email, phone) VALUES
-  (1, 'Andi', 'andi@example.com', '081200000001'),
-  (2, 'Budi', 'budi@example.com', '081200000002'),
-  (3, 'Cici', 'cici@example.com', '081200000003');
+  (1, 'Kinan', 'kinan@mail.com', '081200000001'),
+  (2, 'Maira', 'maira@mail.com', '081200000002'),
+  (3, 'Malika', 'malika@mail.com', '081200000003');
 
 -- -----------------------------------------------------
 -- Bills
 -- -----------------------------------------------------
 INSERT INTO bills (id, owner_id, title, share_code, tax_amount, service_amount, discount_amount, status) VALUES
-  (1, 1, 'Makan di Warung',  'ABC123', 10000, 0, 0, 'open'),
+  (1, 1, 'Makan BESAAAARRRRRRRRRR',  'ABC123', 10000, 0, 0, 'open'),
   (2, 2, 'Nongkrong di Kafe', 'XYZ789', 13400, 0, 0, 'open');
 
 -- -----------------------------------------------------
 -- Participants
--- Bill 1: Andi, Budi, Cici (semua punya akun)
--- Bill 2: Budi (punya akun), Dina dan Eka (tamu, tanpa akun)
+-- Bill 1: Kinan, Maira, Malika (semua punya akun)
+-- Bill 2: Maira (punya akun), Quintha dan Khansa (tamu, tanpa akun)
 -- -----------------------------------------------------
 INSERT INTO participants (id, bill_id, user_id, display_name) VALUES
-  (1, 1, 1,    'Andi'),
-  (2, 1, 2,    'Budi'),
-  (3, 1, 3,    'Cici'),
-  (4, 2, 2,    'Budi'),
-  (5, 2, NULL, 'Dina'),
-  (6, 2, NULL, 'Eka');
+  (1, 1, 1,    'Kinan'),
+  (2, 1, 2,    'Maira'),
+  (3, 1, 3,    'Malika'),
+  (4, 2, 2,    'Maira'),
+  (5, 2, NULL, 'Quintha'),
+  (6, 2, NULL, 'Khansa');
 
 -- -----------------------------------------------------
 -- Bill items
 -- -----------------------------------------------------
 INSERT INTO bill_items (id, bill_id, name, price, qty) VALUES
   (1, 1, 'Nasi Goreng',    25000, 1),
-  (2, 1, 'Es Teh',          5000, 3),
+  (2, 1, 'Es Teh',          5000, 2),
   (3, 2, 'Kopi Susu',      22000, 2),
   (4, 2, 'Croissant',      30000, 1),
   (5, 2, 'Kentang Goreng', 30000, 1),
@@ -67,22 +67,22 @@ INSERT INTO bill_items (id, bill_id, name, price, qty) VALUES
 
 -- -----------------------------------------------------
 -- Item shares (siapa menanggung item apa)
--- Bill 1: Nasi Goreng -> Andi; Es Teh -> dibagi Andi, Budi, Cici
--- Bill 2: Kopi Susu -> Budi & Dina; Croissant -> Dina;
---         Kentang Goreng -> dibagi bertiga; Matcha Latte -> Eka
+-- Bill 1: Nasi Goreng -> Kinan; Es Teh -> dibagi Maira, Malika
+-- Bill 2: Kopi Susu -> Maira & Quintha; Croissant -> Quintha;
+--         Kentang Goreng -> dibagi bertiga; Matcha Latte -> Khansa
 -- -----------------------------------------------------
 INSERT INTO item_shares (item_id, participant_id, units) VALUES
-  (1, 1, 1),
-  (2, 1, 1), (2, 2, 1), (2, 3, 1),
-  (3, 4, 1), (3, 5, 1),
-  (4, 5, 1),
-  (5, 4, 1), (5, 5, 1), (5, 6, 1),
-  (6, 6, 1);
+  (1, 1, 1), -- 1 (nasi goreng), 1 (kinan), 1 (1 porsi)
+  (2, 2, 1), (2, 3, 1), -- 2 (es teh), 2 (maira) & 3 (malika), 1 (1 porsi masing-masing)
+  (3, 4, 1), (3, 5, 1), -- 3 (kopi susu), 4 (maira) & 5 (quintha), 1 (1 porsi masing-masing)
+  (4, 5, 1), -- 4 (croissant), 5 (quintha), 1 (1 porsi)
+  (5, 4, 1), (5, 5, 1), (5, 6, 1), -- 5 (kentang goreng), 4 (maira), 5 (quintha), 6 (khansa), 1 (1 porsi masing-masing)
+  (6, 6, 1); -- 6 (matcha latte), 6 (khansa), 1 (1 porsi)
 
 -- -----------------------------------------------------
 -- Payments (siapa yang nalangin)
--- Bill 1: total 40.000 + pajak 10.000 = 50.000, dibayar Andi
--- Bill 2: total 134.000 + pajak 13.400 = 147.400, dibayar Budi
+-- Bill 1: total 35.000 + pajak 10.000 = 50.000, dibayar Kinan
+-- Bill 2: total 134.000 + pajak 13.400 = 147.400, dibayar Maira
 -- -----------------------------------------------------
 INSERT INTO payments (id, bill_id, paid_by, amount) VALUES
   (1, 1, 1, 50000),
@@ -93,10 +93,10 @@ INSERT INTO payments (id, bill_id, paid_by, amount) VALUES
 -- Pajak dibagi proporsional dengan subtotal masing-masing orang
 -- -----------------------------------------------------
 INSERT INTO settlements (id, bill_id, from_id, to_id, amount, is_paid, paid_at) VALUES
-  (1, 1, 2, 1,  6250, FALSE, NULL),                    -- Budi -> Andi (belum lunas)
-  (2, 1, 3, 1,  6250, TRUE,  '2026-12-01 20:30:00'),   -- Cici -> Andi (sudah lunas)
-  (3, 2, 5, 4, 68200, FALSE, NULL),                    -- Dina -> Budi
-  (4, 2, 6, 4, 44000, FALSE, NULL);                    -- Eka  -> Budi
+  (1, 1, 2, 1,  6250, FALSE, NULL),                    -- Maira -> Kinan (belum lunas)
+  (2, 1, 3, 1,  6250, TRUE,  '2026-12-01 20:30:00'),   -- Malika -> Kinan (sudah lunas)
+  (3, 2, 5, 4, 68200, FALSE, NULL),                    -- Quintha -> Maira
+  (4, 2, 6, 4, 44000, FALSE, NULL);                    -- Khansa  -> Maira
 
 -- =====================================================
 -- Query untuk mengecek hasil (hapus tanda -- lalu jalankan)

@@ -11,7 +11,7 @@ for path in (ROOT_DIR, LOGIC_DIR):
         sys.path.insert(0, path)
 
 # 1. Page configuration (must be the very first Streamlit command)
-st.set_page_config(page_title="SplitBill", layout="centered")
+st.set_page_config(page_title="SplitBill", layout="wide")
 
 
 # 2. Load your green & turquoise CSS globally for all pages
@@ -30,6 +30,8 @@ if "user_info" not in st.session_state:
 
 # 4. Register your two pages from the views/ folder
 login_view = st.Page("views/loginPage.py", title="Sign In", default=True)
+home_view = st.Page("views/homePage.py", title="Home", default=True)
+canteen_view = st.Page("views/canteenlistPage.py", title="Canteens & Dining")
 splitbill_view = st.Page("views/splitbillPage.py", title="SplitBill Dashboard")
 
 # 5. Switch pages automatically based on login status

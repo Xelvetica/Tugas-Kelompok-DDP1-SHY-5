@@ -95,10 +95,13 @@ def save_full_bill(
 
 def render_splitbill_dashboard(user):
     # Top Bar with User Info & Logout
-    col_title, col_user = st.columns([3, 1])
+    col_title, col_home, col_user = st.columns([3, 1, 1])
     with col_title:
         st.markdown('<div class="brand-title">SplitBill</div>', unsafe_allow_html=True)
         st.caption(f"Logged in as **{user['name']}** ({user['email']})")
+    with col_home:
+        if st.button("← Home", use_container_width=True):
+            st.switch_page("views/homePage.py")
     with col_user:
         if st.button("Logout", use_container_width=True):
             st.session_state.logged_in = False

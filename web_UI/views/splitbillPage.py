@@ -146,67 +146,93 @@ with left:
             key="input_mode",
         )
 
-        if state.draft_mode == "Bagi per Item":
-            if state.draft_items:
-                for index, item in enumerate(state.draft_items):
-                    row_title, row_amount, row_remove = st.columns(
-                        [6, 2, 1], vertical_alignment="center", gap="small"
-                    )
-                    with row_title:
-                        st.markdown(
-                                                    f'<p class="sb-title sb-title--xs">{ui.esc(item["name"])}'
-                                                    f'<span class="sb-note sb-note--sm" style="font-weight:400;display:block;">'
-                            f'{item["qty"]} × {ui.format_rp(item["price"])} · shared by '
-                            f'{ui.esc(", ".join(item["shared_by"]))}</span></p>',
-                            unsafe_allow_html=True,
-                        )
-                    with row_amount:
-                        st.markdown(
-                            f'<p class="sb-money sb-title" style="text-align:right;margin:0;">'
-                            f'{ui.format_rp(item["price"] * item["qty"])}</p>',
-                            unsafe_allow_html=True,
-                        )
-                    with row_remove:
-                        if st.button(
-                            "",
-                            key=f"del_item_{index}",
-                            icon=":material/delete:",
-                            help="Remove item",
-                            type="tertiary",
-                        ):
-                            state.draft_items = [
-                                entry
-                                for position, entry in enumerate(state.draft_items)
-                                if position != index
-                            ]
-                            st.rerun()
-            else:
-                st.markdown(
-                    '<p class="sb-note">No dishes yet — add the first one below.</p>',
-                    unsafe_allow_html=True,
-                )
+        equal_split = state.draft_mode == "Bagi Rata"
 
-            scoped_form = st.container(key="card-add-item")
-            with scoped_form:
-                st.markdown(
-                    '<div style="height:1px;background:var(--sb-outline-variant);'
-                    'margin:2px 0 12px;"></div>',
-                    unsafe_allow_html=True,
+        if equal_split:
+            # Everyone shares everything, so keep item eaters in step with the
+            # table as people are added or removed.
+            for item in state.draft_items:
+                if item["shared_by"] != participants:
+                    item["shared_by"] = list(participants)
+            ui.banner(
+                "Equal split across the table",
+                "The grand total (including PB1 tax and service charge) is divided equally "
+                "among everyone at the table.",
+                icon="groups",
+            )
+
+        # The receipt is the source of the grand total (BR-3a), so items are
+        # collected in BOTH modes — Bagi Rata divides the total they add up to.
+        if state.draft_items:
+            for index, item in enumerate(state.draft_items):
+                row_title, row_amount, row_remove = st.columns(
+                    [6, 2, 1], vertical_alignment="center", gap="small"
                 )
-                with st.form("add_item_form", clear_on_submit=True, border=False):
-                    dish_col, price_col = st.columns([3, 2], gap="small")
-                    with dish_col:
-                        dish_name = st.text_input(
-                            "Dish or Drink", placeholder="e.g. Tahu Gejrot"
+                with row_title:
+                    detail = f'{item["qty"]} × {ui.format_rp(item["price"])}'
+                    if not equal_split:
+                        detail += (
+                            f' · shared by {ui.esc(", ".join(item["shared_by"]))}'
                         )
-                    with price_col:
-                        price = st.number_input(
-                            "Price (Rp)",
-                            min_value=0,
-                            step=1000,
-                            value=None,
-                            placeholder="35000",
-                        )
+                    st.markdown(
+                        f'<p class="sb-title sb-title--xs">{ui.esc(item["name"])}'
+                        '<span class="sb-note sb-note--sm" '
+                        'style="font-weight:400;display:block;">'
+                        f"{detail}</span></p>",
+                        unsafe_allow_html=True,
+                    )
+                with row_amount:
+                    st.markdown(
+                        f'<p class="sb-money sb-title" style="text-align:right;margin:0;">'
+                        f'{ui.format_rp(item["price"] * item["qty"])}</p>',
+                        unsafe_allow_html=True,
+                    )
+                with row_remove:
+                    if st.button(
+                        "",
+                        key=f"del_item_{index}",
+                        icon=":material/delete:",
+                        help="Remove item",
+                        type="tertiary",
+                    ):
+                        state.draft_items = [
+                            entry
+                            for position, entry in enumerate(state.draft_items)
+                            if position != index
+                        ]
+                        st.rerun()
+        else:
+            st.markdown(
+                '<p class="sb-note">No dishes yet — add the first one below.</p>',
+                unsafe_allow_html=True,
+            )
+
+        scoped_form = st.container(key="card-add-item")
+        with scoped_form:
+            st.markdown(
+                '<div style="height:1px;background:var(--sb-outline-variant);'
+                'margin:2px 0 12px;"></div>',
+                unsafe_allow_html=True,
+            )
+            with st.form("add_item_form", clear_on_submit=True, border=False):
+                dish_col, price_col = st.columns([3, 2], gap="small")
+                with dish_col:
+                    dish_name = st.text_input(
+                        "Dish or Drink", placeholder="e.g. Tahu Gejrot"
+                    )
+                with price_col:
+                    price = st.number_input(
+                        "Price (Rp)",
+                        min_value=0,
+                        step=1000,
+                        value=None,
+                        placeholder="35000",
+                    )
+                if equal_split:
+                    # Who ate what is irrelevant when the total is split evenly.
+                    qty = st.number_input("Qty", min_value=1, value=1, step=1)
+                    shared_by = list(participants)
+                else:
                     qty_col, who_col = st.columns([1, 3], gap="small")
                     with qty_col:
                         qty = st.number_input("Qty", min_value=1, value=1, step=1)
@@ -215,34 +241,26 @@ with left:
                             "Who shared it?", participants, default=participants
                         )
 
-                    submitted = st.form_submit_button(
-                        "Add Item", type="primary", icon=":material/add:"
-                    )
-            if submitted:
-                if not (dish_name or "").strip():
-                    st.warning("Give the dish a name.")
-                elif not price:
-                    st.warning("Enter a price above zero.")
-                elif not shared_by:
-                    st.warning("Pick at least one person who shared it.")
-                else:
-                    state.draft_items = list(state.draft_items) + [
-                        {
-                            "name": dish_name.strip(),
-                            "price": int(price),
-                            "qty": int(qty),
-                            "shared_by": list(shared_by),
-                        }
-                    ]
-                    st.rerun()
-
-        else:  # Bagi Rata
-            ui.banner(
-                "Equal split across the table",
-                "The grand total (including PB1 tax and service charge) is divided equally "
-                "among everyone at the table.",
-                icon="groups",
-            )
+                submitted = st.form_submit_button(
+                    "Add Item", type="primary", icon=":material/add:"
+                )
+        if submitted:
+            if not (dish_name or "").strip():
+                st.warning("Give the dish a name.")
+            elif not price:
+                st.warning("Enter a price above zero.")
+            elif not shared_by:
+                st.warning("Pick at least one person who shared it.")
+            else:
+                state.draft_items = list(state.draft_items) + [
+                    {
+                        "name": dish_name.strip(),
+                        "price": int(price),
+                        "qty": int(qty),
+                        "shared_by": list(shared_by),
+                    }
+                ]
+                st.rerun()
 
     # --- Tax & service -------------------------------------------------
     with st.container(key="card-tax"):
@@ -290,13 +308,12 @@ shares: dict[str, int] = {}
 if state.draft_items:
     try:
         totals = logic.hitung_total(logic_items, state.draft_tax, state.draft_service)
-        per_item = logic.bagi_per_item(
-            logic_items, participants, state.draft_tax, state.draft_service
-        )
         if state.draft_mode == "Bagi Rata":
             shares = logic.bagi_rata(totals["grand_total"], participants)
         else:
-            shares = per_item
+            shares = logic.bagi_per_item(
+                logic_items, participants, state.draft_tax, state.draft_service
+            )
     except ValueError as err:
         error_message = str(err)
         totals = {"subtotal": 0, "service_amount": 0, "tax_amount": 0, "grand_total": 0}
@@ -342,7 +359,6 @@ with right:
             )
             rows_html = []
             for name, amount in shares.items():
-                tag = "payer" if name == state.draft_payer else "owes"
                 badge_html = ui.badge("payer", "info") if name == state.draft_payer else ""
                 rows_html.append(
                     '<div style="display:flex;align-items:center;justify-content:space-between;'

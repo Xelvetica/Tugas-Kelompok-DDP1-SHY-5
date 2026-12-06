@@ -106,8 +106,17 @@ body,
   display: none;
 }
 
-[data-testid="stMainBlockContainer"],
+/* stMain is Streamlit's scroll container. The app shell above it is
+   overflow:hidden with a fixed height, so stMain MUST scroll or long pages
+   are clipped with no way to reach the rest. */
 [data-testid="stMain"] {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-testid="stMainBlockContainer"] {
   overflow: visible;
 }
 

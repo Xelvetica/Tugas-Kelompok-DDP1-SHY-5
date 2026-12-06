@@ -10,7 +10,38 @@ Pengaturan koneksi dibaca dari environment variable, supaya password
 tidak pernah ditulis di kode (dan tidak ikut ke GitHub):
     DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
 Default-nya cocok untuk XAMPP di laptop (root, tanpa password).
+
 """
+
+# ---------------------------------------------------------------
+# Users (Login / Register)
+# ---------------------------------------------------------------
+def login_or_register_user(name, email, phone):
+    """Cek email di tabel users; update jika ada, insert baru jika belum ada."""
+    existing_user = _query(
+        "SELECT id, name, email, phone FROM users WHERE email = %s",
+        (email,),
+        one=True,
+    )
+    if existing_user:
+        _execute(
+            "UPDATE users SET name = %s, phone = %s WHERE id = %s",
+            (name, phone, existing_user["id"]),
+        )
+        existing_user["name"] = name
+        existing_user["phone"] = phone
+        return existing_user, "logged_in"
+
+    new_id = _execute(
+        "INSERT INTO users (name, email, phone) VALUES (%s, %s, %s)",
+        (name, email, phone),
+    )
+    return {
+        "id": new_id,
+        "name": name,
+        "email": email,
+        "phone": phone,
+    }, "registered"
 
 import os
 import secrets

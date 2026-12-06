@@ -1,5 +1,5 @@
 -- =====================================================
--- Skema database: Aplikasi Split Bill (MySQL / MariaDB - XAMPP)
+-- Skema database: Aplikasi Split Bill (MySQL- XAMPP)
 -- Semua nominal uang disimpan sebagai BIGINT (rupiah utuh)
 -- =====================================================
 
@@ -92,5 +92,3 @@ CREATE TABLE settlements (
   FOREIGN KEY (to_id)   REFERENCES participants(id)
 ) ENGINE=InnoDB;
 
--- Catatan: MySQL otomatis membuat index untuk kolom foreign key,
--- jadi tidak perlu CREATE INDEX tambahan.

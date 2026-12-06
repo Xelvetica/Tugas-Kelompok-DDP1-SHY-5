@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SplitBill — Bills Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B4E58',
+        'on-primary': '#FFFFFF',
+        'primary-bright': '#54C8CC',
+        'primary-soft': '#D7F4F5',
+        'secondary': '#213702',
+        'on-secondary': '#FFFFFF',
+        'accent': '#75A00E',
+        'citron': '#DCD964',
+        'surface': '#F6F9EF',
+        'on-surface': '#213702',
+        'surface-container-low': '#EDF4E3',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E2ECCF',
+        'on-surface-variant': '#3D5524',
+        'outline': '#1B4E58',
+        'outline-variant': '#C2D9D6',
+        'success': '#3F5D04',
+        'on-success': '#FFFFFF',
+        'warning': '#BE123C',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .dot-grid-bg {
+      background-image: radial-gradient(rgba(20, 184, 166, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .card-glow {
+      box-shadow: 0 0 24px -6px rgba(20, 184, 166, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] dot-grid-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header & Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="../bills-home/BillsHome.html" class="font-display text-display-lg-mobile md:text-display-lg text-primary tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm">
+          SplitBill
+        </a>
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-lg">
+          <a href="../bills-home/BillsHome.html" aria-current="page" class="pb-1.5 border-b-2 border-primary font-label text-label-lg text-primary">
+            Bills
+          </a>
+          <a href="../bill-entry/BillEntry.html" class="pb-1.5 border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Record Bill
+          </a>
+          <a href="../settlement-tracker/SettlementTracker.html" class="pb-1.5 border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Settlements
+          </a>
+        </nav>
+      </div>
+
+      <a href="../bill-entry/BillEntry.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-primary/20 border-[1.5px] border-primary text-on-surface hover:bg-primary/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-transform transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Split New Bill</span>
+      </a>
+    </header>
+
+    <main class="flex flex-col gap-gutter-xl">
+      <!-- Glanceable Balance Metrics -->
+      <section aria-label="Balance overview" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col justify-between gap-gutter-sm h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Owed to You</span>
+          <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">Rp 265.250</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Across 3 friends on 2 bills</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col justify-between gap-gutter-sm h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">You Owe</span>
+          <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Rp 64.500</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">1 pending payment to Nadia</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col justify-between gap-gutter-sm h-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Active Bills</span>
+          <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">4</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 unsettled · 2 settled</p>
+        </article>
+      </section>
+
+      <!-- Filter Tabs & Search Bar -->
+      <section aria-label="Restaurant bills" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <!-- Underline Tabs -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full md:w-auto">
+            <div role="tablist" aria-label="Filter bills" class="flex items-center gap-gutter-lg border-b border-outline-variant">
+              <button role="tab" id="tab-all" data-filter="all" aria-selected="true" tabindex="0" class="bill-filter-tab pb-3 border-b-2 border-primary text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">All Bills (4)</span>
+              </button>
+              <button role="tab" id="tab-unsettled" data-filter="unsettled" aria-selected="false" tabindex="-1" class="bill-filter-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Unsettled (2)</span>
+              </button>
+              <button role="tab" id="tab-settled" data-filter="settled" aria-selected="false" tabindex="-1" class="bill-filter-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Settled (2)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search Input -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full md:w-72">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Find Bill</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-primary absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="bill-search-input" type="search" placeholder="Restaurant or payer..." class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md pl-10 pr-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 transition-colors duration-state-change">
+            </div>
+          </label>
+        </div>
+
+        <!-- Bills Grid -->
+        <div id="bills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <a href="../settlement-tracker/SettlementTracker.html" data-status="unsettled" data-search="sate khas senayan raka bagi per item" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bill-card bg-surface-container border-[1.5px] border-primary/60 hover:border-primary rounded-lg p-gutter-lg card-glow hover:-translate-y-0.5 transition-transform transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Sate Khas Senayan</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">5 Dec 2026 · Bagi per Item</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-warning/15 text-warning border border-warning/40 shrink-0">3 unpaid</span>
+            </header>
+            <div class="flex items-end justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Paid by <span class="text-on-surface font-semibold">Raka</span> · 5 friends</p>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">Rp 349.600</span>
+            </div>
+          </a>
+
+          <a href="../settlement-tracker/SettlementTracker.html" data-status="unsettled" data-search="warung mbah jingkrak nadia bagi rata" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bill-card bg-surface-container border-[1.5px] border-primary/60 hover:border-primary rounded-lg p-gutter-lg card-glow hover:-translate-y-0.5 transition-transform transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Warung Mbah Jingkrak</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 Dec 2026 · Bagi Rata</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-warning/15 text-warning border border-warning/40 shrink-0">1 unpaid</span>
+            </header>
+            <div class="flex items-end justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Paid by <span class="text-on-surface font-semibold">Nadia</span> · 4 friends</p>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">Rp 258.000</span>
+            </div>
+          </a>
+
+          <a href="../settlement-tracker/SettlementTracker.html" data-status="settled" data-search="bakmi gm bima bagi per item" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bill-card bg-surface-container border-[1.5px] border-primary/40 hover:border-primary rounded-lg p-gutter-lg card-glow hover:-translate-y-0.5 transition-transform transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bakmi GM</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">28 Nov 2026 · Bagi per Item</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-success/15 text-success border border-success/40 shrink-0">Settled</span>
+            </header>
+            <div class="flex items-end justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Paid by <span class="text-on-surface font-semibold">Bima</span> · 4 friends</p>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">Rp 196.350</span>
+            </div>
+          </a>
+
+          <a href="../settlement-tracker/SettlementTracker.html" data-status="settled" data-search="kopi kenangan dita bagi rata" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bill-card bg-surface-container border-[1.5px] border-primary/40 hover:border-primary rounded-lg p-gutter-lg card-glow hover:-translate-y-0.5 transition-transform transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kopi Kenangan</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">24 Nov 2026 · Bagi Rata</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-success/15 text-success border border-success/40 shrink-0">Settled</span>
+            </header>
+            <div class="flex items-end justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Paid by <span class="text-on-surface font-semibold">Dita</span> · 3 friends</p>
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">Rp 121.275</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.bill-filter-tab');
+      const cards = document.querySelectorAll('.bill-card');
+      const searchInput = document.getElementById('bill-search-input');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const matchesTab = activeFilter === 'all' || card.dataset.status === activeFilter;
+          const matchesQuery = !query || (card.dataset.search || '').includes(query);
+          card.classList.toggle('hidden', !(matchesTab && matchesQuery));
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.dataset.filter;
+          tabs.forEach((t) => {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.setAttribute('tabindex', selected ? '0' : '-1');
+            t.classList.toggle('border-primary', selected);
+            t.classList.toggle('text-primary', selected);
+            t.classList.toggle('border-transparent', !selected);
+            t.classList.toggle('text-on-surface-variant', !selected);
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

@@ -19,3 +19,7 @@ family = 'CircularStd'
 url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Bold.otf"
 weight = 700
 style = 'normal'
+
+[server]
+# Keeps session state alive for up to 30 minutes (1800s) even if the browser disconnects/refreshes
+websocketPingInterval = 30

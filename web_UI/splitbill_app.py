@@ -31,8 +31,7 @@ if "user_info" not in st.session_state:
 # 4. Register your two pages from the views/ folder
 login_view = st.Page("views/loginPage.py", title="Sign In", default=True)
 home_view = st.Page("views/homePage.py", title="Home", default=True)
-canteen_view = st.Page("views/canteenlistPage.py", title="Canteens & Dining")
-splitbill_view = st.Page("views/splitbillPage.py", title="SplitBill Dashboard")
+splitbill_view = st.Page("views/splitbillPage.py", title="Split Bill")
 
 # 5. Switch pages automatically based on login status
 if not st.session_state.logged_in:
@@ -40,7 +39,7 @@ if not st.session_state.logged_in:
     pg = st.navigation([login_view], position="hidden")
 else:
     # Once logged in, show the SplitBill dashboard
-    pg = st.navigation([splitbill_view])
+    pg = st.navigation([home_view, splitbill_view], position='hidden')
 
 # 6. Run the active page
 pg.run()

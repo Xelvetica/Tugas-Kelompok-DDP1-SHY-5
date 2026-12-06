@@ -1,0 +1,574 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SplitBill — Record &amp; Split Bill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B4E58',
+        'on-primary': '#FFFFFF',
+        'primary-bright': '#54C8CC',
+        'primary-soft': '#D7F4F5',
+        'secondary': '#213702',
+        'on-secondary': '#FFFFFF',
+        'accent': '#75A00E',
+        'citron': '#DCD964',
+        'surface': '#F6F9EF',
+        'on-surface': '#213702',
+        'surface-container-low': '#EDF4E3',
+        'surface-container': '#FFFFFF',
+        'surface-container-high': '#E2ECCF',
+        'on-surface-variant': '#3D5524',
+        'outline': '#1B4E58',
+        'outline-variant': '#C2D9D6',
+        'success': '#4A6B06',
+        'on-success': '#FFFFFF',
+        'warning': '#BE123C',
+        'on-warning': '#FFFFFF',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .dot-grid-bg {
+      background-image: radial-gradient(rgba(20, 184, 166, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .card-glow {
+      box-shadow: 0 0 24px -6px rgba(20, 184, 166, 0.18);
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] dot-grid-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header & Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="../bills-home/BillsHome.html" class="font-display text-display-lg-mobile md:text-display-lg text-primary tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm">
+          SplitBill
+        </a>
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-lg">
+          <a href="../bills-home/BillsHome.html" class="pb-1.5 border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Bills
+          </a>
+          <a href="../bill-entry/BillEntry.html" aria-current="page" class="pb-1.5 border-b-2 border-primary font-label text-label-lg text-primary">
+            Record Bill
+          </a>
+          <a href="../settlement-tracker/SettlementTracker.html" class="pb-1.5 border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            Settlements
+          </a>
+        </nav>
+      </div>
+
+      <a href="../bill-entry/BillEntry.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-primary/20 border-[1.5px] border-primary text-on-surface hover:bg-primary/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-transform transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Split New Bill</span>
+      </a>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left Column: Bill Setup, Split Mode, Items, Tax & Service -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+        <!-- Restaurant & Group Setup Card -->
+        <section aria-label="Bill details" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Bill Details</h1>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">5 Dec 2026</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Restaurant Name</span>
+              <input id="restaurant-name" type="text" value="Sate Khas Senayan" placeholder="e.g. Sate Khas Senayan" class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 transition-colors duration-state-change">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Paid By</span>
+              <select id="payer-select" class="w-full bg-surface-container border-[1.5px] border-primary/60 rounded-md px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 transition-colors duration-state-change">
+                <option value="Raka" selected>Raka</option>
+                <option value="Nadia">Nadia</option>
+                <option value="Bima">Bima</option>
+                <option value="Dita">Dita</option>
+                <option value="Gilang">Gilang</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Quick-Add People per Bill -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">People at the Table</span>
+            <div id="people-chips" class="flex flex-wrap items-center gap-gutter-sm"></div>
+            <div class="flex items-center gap-gutter-sm">
+              <input id="new-person-input" type="text" placeholder="Type a friend&#39;s name..." class="flex-1 bg-transparent border-[1.5px] border-primary/60 rounded-md px-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 transition-colors duration-state-change">
+              <button id="add-person-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-4 py-2.5 rounded-md bg-transparent border-[1.5px] border-primary/60 text-on-surface hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Person</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Split Mode & Items Card -->
+        <section aria-label="Split mode and items" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col gap-gutter-lg">
+          <!-- Underline Tabs: Bagi per Item vs Bagi Rata -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+            <div role="tablist" aria-label="Split mode" class="flex items-center gap-gutter-lg border-b border-outline-variant">
+              <button role="tab" id="tab-bagi-item" aria-selected="true" aria-controls="panel-bagi-item" tabindex="0" class="split-mode-tab pb-3 border-b-2 border-primary text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Bagi per Item</span>
+              </button>
+              <button role="tab" id="tab-bagi-rata" aria-selected="false" aria-controls="panel-bagi-rata" tabindex="-1" class="split-mode-tab pb-3 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Bagi Rata</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Bagi per Item -->
+            <div role="tabpanel" id="panel-bagi-item" aria-labelledby="tab-bagi-item" tabindex="0" class="pt-gutter-lg flex flex-col gap-gutter-md">
+              <div id="items-list" class="flex flex-col gap-gutter-md"></div>
+
+              <!-- Add Dish Form -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm pt-gutter-md border-t border-outline-variant items-end">
+                <label class="md:col-span-6 flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Dish or Drink</span>
+                  <input id="new-dish-name" type="text" placeholder="e.g. Tahu Gejrot" class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35">
+                </label>
+                <label class="md:col-span-4 flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Price (Rp)</span>
+                  <input id="new-dish-price" type="number" min="0" step="500" placeholder="35000" class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 tabular-nums">
+                </label>
+                <div class="md:col-span-2">
+                  <button id="add-dish-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center px-3 py-2.5 rounded-md bg-primary/20 border-[1.5px] border-primary text-on-surface hover:bg-primary/30 transition-colors duration-state-change cursor-pointer">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Bagi Rata -->
+            <div role="tabpanel" id="panel-bagi-rata" aria-labelledby="tab-bagi-rata" tabindex="0" hidden class="pt-gutter-lg flex flex-col gap-gutter-md">
+              <div role="region" aria-label="Bagi Rata explanation" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-start gap-gutter-md px-gutter-md py-3.5 rounded-md bg-primary/10 border border-primary/30 text-on-surface">
+                <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">groups</span>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Equal Split Across Table</h2>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">The grand total (including PB1 tax and service charge) is divided equally among everyone at the table.</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between p-gutter-md rounded-md bg-surface-container-low border border-outline-variant">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Equal share per person</span>
+                <span id="bagi-rata-preview" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">Rp 69.920</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tax & Service Charge Card -->
+        <section aria-label="Tax and service charge" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Tax &amp; Service Charge</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">PB1 Restaurant Tax (%)</span>
+              <input id="tax-rate" type="number" min="0" max="30" value="10" class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 tabular-nums">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Service Charge (%)</span>
+              <input id="service-rate" type="number" min="0" max="30" value="5" class="w-full bg-transparent border-[1.5px] border-primary/60 rounded-md px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary-bright focus:outline-none focus:ring-2 focus:ring-primary/35 tabular-nums">
+            </label>
+          </div>
+
+          <div role="region" aria-label="Tax calculation note" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-start gap-gutter-md px-gutter-md py-3 rounded-md bg-primary/10 border border-primary/30 text-on-surface">
+            <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tax and service charge are distributed proportionally based on each person&#39;s ordered items.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Split Summary -->
+      <aside aria-label="Live split summary" class="lg:col-span-5 lg:sticky lg:top-6">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border-[1.5px] border-primary/60 rounded-lg p-gutter-lg card-glow flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Live Split Summary</h2>
+              <p id="summary-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bagi per Item · Paid by Raka</p>
+            </div>
+          </header>
+
+          <!-- Receipt Totals -->
+          <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Subtotal</span>
+              <span id="summary-subtotal" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Rp 304.000</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span id="summary-tax-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">PB1 Tax (10%)</span>
+              <span id="summary-tax" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Rp 30.400</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span id="summary-service-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Service Charge (5%)</span>
+              <span id="summary-service" data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Rp 15.200</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Grand Total</span>
+              <span id="summary-total" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">Rp 349.600</span>
+            </div>
+          </div>
+
+          <!-- Per-person owed breakdown -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Per-Person Share</span>
+            <ul id="person-breakdown" class="flex flex-col gap-gutter-sm"></ul>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="../bills-home/BillsHome.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-4 py-2.5 rounded-md bg-transparent border-[1.5px] border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Back</span>
+            </a>
+            <a href="../settlement-tracker/SettlementTracker.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-primary/20 border-[1.5px] border-primary text-on-surface hover:bg-primary/30 hover:-translate-y-0.5 transition-transform transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save &amp; Track Debts</span>
+            </a>
+          </footer>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        people: ['Raka', 'Nadia', 'Bima', 'Dita', 'Gilang'],
+        payer: 'Raka',
+        mode: 'item',
+        taxRate: 10,
+        serviceRate: 5,
+        items: [
+          { id: 1, name: 'Sate Ayam Ponorogo (10 pcs)', price: 95000, eaters: ['Raka', 'Nadia', 'Bima'] },
+          { id: 2, name: 'Nasi Goreng Kambing', price: 68000, eaters: ['Bima'] },
+          { id: 3, name: 'Tahu Telor Surabaya', price: 42000, eaters: ['Dita', 'Gilang'] },
+          { id: 4, name: 'Es Teh Manis (5x)', price: 75000, eaters: ['Raka', 'Nadia', 'Bima', 'Dita', 'Gilang'] },
+          { id: 5, name: 'Es Jeruk Segar', price: 24000, eaters: ['Nadia'] }
+        ]
+      };
+
+      function formatRp(amount) {
+        const rounded = Math.round(amount);
+        return 'Rp ' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      const peopleChipsEl = document.getElementById('people-chips');
+      const payerSelectEl = document.getElementById('payer-select');
+      const itemsListEl = document.getElementById('items-list');
+      const personBreakdownEl = document.getElementById('person-breakdown');
+      const taxInput = document.getElementById('tax-rate');
+      const serviceInput = document.getElementById('service-rate');
+
+      function renderPeople() {
+        peopleChipsEl.innerHTML = '';
+        state.people.forEach((person) => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-primary/15 border border-primary/50 font-label text-label-md text-on-surface';
+          chip.textContent = person;
+          if (state.people.length > 2) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Remove ' + person);
+            btn.className = 'text-on-surface-variant hover:text-on-surface ml-1 cursor-pointer';
+            btn.textContent = '×';
+            btn.addEventListener('click', () => {
+              state.people = state.people.filter((p) => p !== person);
+              state.items.forEach((item) => {
+                item.eaters = item.eaters.filter((e) => e !== person);
+              });
+              if (state.payer === person) state.payer = state.people[0];
+              renderAll();
+            });
+            chip.appendChild(btn);
+          }
+          peopleChipsEl.appendChild(chip);
+        });
+
+        payerSelectEl.innerHTML = '';
+        state.people.forEach((person) => {
+          const opt = document.createElement('option');
+          opt.value = person;
+          opt.textContent = person;
+          if (person === state.payer) opt.selected = true;
+          payerSelectEl.appendChild(opt);
+        });
+      }
+
+      function renderItems() {
+        itemsListEl.innerHTML = '';
+        state.items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-gutter-sm';
+
+          const title = document.createElement('span');
+          title.className = 'font-title text-title-md text-on-surface';
+          title.textContent = item.name;
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-gutter-sm';
+
+          const price = document.createElement('span');
+          price.className = 'font-title text-title-md text-primary tabular-nums';
+          price.textContent = formatRp(item.price);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Remove ' + item.name);
+          delBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-error cursor-pointer';
+          delBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>';
+          delBtn.addEventListener('click', () => {
+            state.items = state.items.filter((i) => i.id !== item.id);
+            renderAll();
+          });
+
+          right.appendChild(price);
+          right.appendChild(delBtn);
+          top.appendChild(title);
+          top.appendChild(right);
+
+          const eatersRow = document.createElement('div');
+          eatersRow.className = 'flex flex-wrap items-center gap-gutter-xs';
+
+          state.people.forEach((person) => {
+            const active = item.eaters.includes(person);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = active
+              ? 'px-2.5 py-1 rounded-full bg-primary/25 border border-primary text-on-surface font-label text-label-md cursor-pointer transition-colors duration-state-change'
+              : 'px-2.5 py-1 rounded-full bg-transparent border border-outline-variant text-on-surface-variant hover:border-primary/60 font-label text-label-md cursor-pointer transition-colors duration-state-change';
+            pill.textContent = person;
+            pill.addEventListener('click', () => {
+              if (active) {
+                item.eaters = item.eaters.filter((e) => e !== person);
+              } else {
+                item.eaters.push(person);
+              }
+              renderAll();
+            });
+            eatersRow.appendChild(pill);
+          });
+
+          row.appendChild(top);
+          row.appendChild(eatersRow);
+          itemsListEl.appendChild(row);
+        });
+      }
+
+      function renderSummary() {
+        const subtotal = state.items.reduce((sum, item) => sum + item.price, 0);
+        const tax = subtotal * (state.taxRate / 100);
+        const service = subtotal * (state.serviceRate / 100);
+        const total = subtotal + tax + service;
+        const multiplier = 1 + (state.taxRate + state.serviceRate) / 100;
+
+        document.getElementById('summary-subtotal').textContent = formatRp(subtotal);
+        document.getElementById('summary-tax-label').textContent = 'PB1 Tax (' + state.taxRate + '%)';
+        document.getElementById('summary-tax').textContent = formatRp(tax);
+        document.getElementById('summary-service-label').textContent = 'Service Charge (' + state.serviceRate + '%)';
+        document.getElementById('summary-service').textContent = formatRp(service);
+        document.getElementById('summary-total').textContent = formatRp(total);
+        document.getElementById('summary-subtitle').textContent = (state.mode === 'item' ? 'Bagi per Item' : 'Bagi Rata') + ' · Paid by ' + state.payer;
+
+        const equalShare = state.people.length ? total / state.people.length : 0;
+        document.getElementById('bagi-rata-preview').textContent = formatRp(equalShare);
+
+        const shares = {};
+        state.people.forEach((p) => { shares[p] = 0; });
+
+        if (state.mode === 'rata') {
+          state.people.forEach((p) => { shares[p] = equalShare; });
+        } else {
+          state.items.forEach((item) => {
+            if (item.eaters.length > 0) {
+              const each = (item.price * multiplier) / item.eaters.length;
+              item.eaters.forEach((e) => {
+                if (shares[e] !== undefined) shares[e] += each;
+              });
+            }
+          });
+        }
+
+        personBreakdownEl.innerHTML = '';
+        state.people.forEach((person) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-gutter-sm';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'font-label text-label-lg text-on-surface';
+          nameSpan.textContent = person;
+          left.appendChild(nameSpan);
+
+          if (person === state.payer) {
+            const badge = document.createElement('span');
+            badge.className = 'px-2 py-0.5 rounded-full bg-success/15 text-success font-label text-label-sm';
+            badge.textContent = 'Paid';
+            left.appendChild(badge);
+          }
+
+          const amountSpan = document.createElement('span');
+          amountSpan.className = 'font-title text-title-md text-primary tabular-nums';
+          amountSpan.textContent = formatRp(shares[person]);
+
+          li.appendChild(left);
+          li.appendChild(amountSpan);
+          personBreakdownEl.appendChild(li);
+        });
+      }
+
+      function renderAll() {
+        renderPeople();
+        renderItems();
+        renderSummary();
+      }
+
+      document.getElementById('add-person-btn').addEventListener('click', () => {
+        const input = document.getElementById('new-person-input');
+        const name = input.value.trim();
+        if (name && !state.people.includes(name)) {
+          state.people.push(name);
+          input.value = '';
+          renderAll();
+        }
+      });
+
+      document.getElementById('add-dish-btn').addEventListener('click', () => {
+        const nameInput = document.getElementById('new-dish-name');
+        const priceInput = document.getElementById('new-dish-price');
+        const name = nameInput.value.trim();
+        const price = parseInt(priceInput.value, 10);
+        if (name && price > 0) {
+          state.items.push({ id: Date.now(), name, price, eaters: [...state.people] });
+          nameInput.value = '';
+          priceInput.value = '';
+          renderAll();
+        }
+      });
+
+      payerSelectEl.addEventListener('change', (e) => {
+        state.payer = e.target.value;
+        renderSummary();
+      });
+
+      taxInput.addEventListener('input', () => {
+        state.taxRate = Math.max(0, parseFloat(taxInput.value) || 0);
+        renderSummary();
+      });
+
+      serviceInput.addEventListener('input', () => {
+        state.serviceRate = Math.max(0, parseFloat(serviceInput.value) || 0);
+        renderSummary();
+      });
+
+      const tabItem = document.getElementById('tab-bagi-item');
+      const tabRata = document.getElementById('tab-bagi-rata');
+      const panelItem = document.getElementById('panel-bagi-item');
+      const panelRata = document.getElementById('panel-bagi-rata');
+
+      function switchTab(mode) {
+        state.mode = mode;
+        const isItem = mode === 'item';
+        tabItem.setAttribute('aria-selected', isItem ? 'true' : 'false');
+        tabItem.setAttribute('tabindex', isItem ? '0' : '-1');
+        tabRata.setAttribute('aria-selected', isItem ? 'false' : 'true');
+        tabRata.setAttribute('tabindex', isItem ? '-1' : '0');
+
+        tabItem.classList.toggle('border-primary', isItem);
+        tabItem.classList.toggle('text-primary', isItem);
+        tabItem.classList.toggle('border-transparent', !isItem);
+        tabItem.classList.toggle('text-on-surface-variant', !isItem);
+
+        tabRata.classList.toggle('border-primary', !isItem);
+        tabRata.classList.toggle('text-primary', !isItem);
+        tabRata.classList.toggle('border-transparent', isItem);
+        tabRata.classList.toggle('text-on-surface-variant', isItem);
+
+        panelItem.hidden = !isItem;
+        panelRata.hidden = isItem;
+        renderSummary();
+      }
+
+      tabItem.addEventListener('click', () => switchTab('item'));
+      tabRata.addEventListener('click', () => switchTab('rata'));
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>

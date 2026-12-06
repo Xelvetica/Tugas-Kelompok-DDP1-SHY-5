@@ -1,45 +1,58 @@
-import streamlit as st
+"""SplitBill app entry point.
+
+Run from inside web_UI/:  streamlit run splitbill_app.py
+"""
+
 import os
 import sys
 
-# Izinkan import data.py dan logic.py dari folder utama (root)
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+import streamlit as st
+
+# Make data.py, logic.py, ui.py and the views/ pages importable no matter
+# which directory Streamlit was launched from.
+WEB_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.abspath(os.path.join(WEB_DIR, ".."))
 LOGIC_DIR = os.path.join(ROOT_DIR, "splitbill logic")
 
-for path in (ROOT_DIR, LOGIC_DIR):
+for path in (WEB_DIR, ROOT_DIR, LOGIC_DIR):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-# 1. Page configuration (must be the very first Streamlit command)
-st.set_page_config(page_title="SplitBill", layout="wide")
+st.set_page_config(
+    page_title="SplitBill",
+    page_icon="receipt_long",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 
-# 2. Load your green & turquoise CSS globally for all pages
-def load_css(file_path):
-    with open(file_path, "r", encoding="utf-8") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+def load_css(file_name):
+    path = os.path.join(WEB_DIR, file_name)
+    with open(path, "r", encoding="utf-8") as handle:
+        st.markdown(f"<style>{handle.read()}</style>", unsafe_allow_html=True)
 
 
 load_css("style.css")
 
-# 3. Initialize session state variables so they exist across all pages
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
-if "user_info" not in st.session_state:
-    st.session_state.user_info = {}
+st.session_state.setdefault("logged_in", False)
+st.session_state.setdefault("user_info", {})
 
-# 4. Register your two pages from the views/ folder
-login_view = st.Page("views/loginPage.py", title="Sign In", default=True)
-home_view = st.Page("views/homePage.py", title="Home", default=True)
-splitbill_view = st.Page("views/splitbillPage.py", title="Split Bill")
+login_view = st.Page("views/loginPage.py", title="Sign In", url_path="sign-in")
+home_view = st.Page("views/homePage.py", title="Bills", url_path="bills")
+record_view = st.Page("views/splitbillPage.py", title="Record Bill", url_path="record")
+settle_view = st.Page("views/settlementsPage.py", title="Settlements", url_path="settlements")
 
-# 5. Switch pages automatically based on login status
-if not st.session_state.logged_in:
-    # Hide the sidebar navigation while on the login page
-    pg = st.navigation([login_view], position="hidden")
+# Every page stays registered so st.switch_page() can reach it from any state;
+# each view guards its own access and the navigation chrome stays hidden.
+if st.session_state.logged_in:
+    pages = [
+        st.Page("views/homePage.py", title="Bills", url_path="bills", default=True),
+        st.Page("views/splitbillPage.py", title="Record Bill", url_path="record"),
+        st.Page("views/settlementsPage.py", title="Settlements", url_path="settlements"),
+        login_view,
+    ]
 else:
-    # Once logged in, show the SplitBill dashboard
-    pg = st.navigation([home_view, splitbill_view], position='hidden')
+    pages = [login_view, home_view, record_view, settle_view]
 
-# 6. Run the active page
-pg.run()
+page = st.navigation(pages, position="hidden")
+page.run()

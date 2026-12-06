@@ -1,25 +1,34 @@
+# SplitBill — Tropical Olive & Ocean Teal
+# Theme tokens mirror web_UI/Design/splitbill_design_system (1).md
+
 [server]
 enableStaticServing = true
+# Keep session state alive for up to 30 minutes (1800s) even if the browser reconnects.
+websocketPingInterval = 30
 
 [theme]
-font = 'CircularStd'
-primaryColor = "#14B8A6"              # Turquoise accent (focus rings, sliders, active states)
-backgroundColor = "#0B1412"           # Deep dark forest-slate background
-secondaryBackgroundColor = "#11221E"  # Dark teal-green tint for form boxes & sidebar
-textColor = "#ECFEFF"
+base = "light"
+primaryColor = "#1B4E58"              # deep ocean teal
+backgroundColor = "#F6F9EF"           # whisper-soft botanical surface
+secondaryBackgroundColor = "#FFFFFF"  # crisp white cards / inputs
+textColor = "#213702"                 # deep forest olive ink
+borderColor = "#C2D9D6"
+baseRadius = "16px"
+buttonRadius = "10px"
+font = "Instrument Sans:https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+codeFont = "Source Code Pro:https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap"
 
-[[theme.fontFace]]
-family = 'CircularStd'
-url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Book.otf"
-weight = 400
-style = 'normal'
-
-[[theme.fontFace]]
-family = 'CircularStd'
-url = "C:\Users\cylex\Documents\FASILKOM\Tugas-Kelompok-DDP1-SHY-5\web_UI\static\CircularStd-Bold.otf"
-weight = 700
-style = 'normal'
-
-[server]
-# Keeps session state alive for up to 30 minutes (1800s) even if the browser disconnects/refreshes
-websocketPingInterval = 30
+# Ghost palette so Streamlit's status colours match the design system.
+redColor = "#B91C1C"
+redBackgroundColor = "#FDECEC"
+greenColor = "#3F5D04"
+greenBackgroundColor = "#EFF4DF"
+yellowColor = "#75A00E"
+yellowBackgroundColor = "#F4F7E2"
+grayColor = "#3D5524"
+grayBackgroundColor = "#EDF4E3"
+blueColor = "#1B4E58"
+blueBackgroundColor = "#D7F4F5"
+orangeColor = "#BE123C"
+orangeBackgroundColor = "#FDEDF1"

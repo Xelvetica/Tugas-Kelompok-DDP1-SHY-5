@@ -1,281 +1,427 @@
-import random
-import string
-import pymysql
+"""Record Bill — draft a bill and watch the split update live.
+
+Mirrors Design/splitbill_record_split_bill/code.html: a setup column
+(details, people, items, split mode, tax) and a sticky live summary.
+"""
+
+from __future__ import annotations
+
 import streamlit as st
+
 import data
 import logic
+import ui
+
+ui.require_login()
+user = st.session_state.user_info
+
+SPLIT_MODES = ("Bagi per Item", "Bagi Rata")
 
 
-def generate_share_code(length=6):
-    chars = string.ascii_uppercase + string.digits
-    return "".join(random.choices(chars, k=length))
+def draft() -> dict:
+    """Working draft, reset by Reset Draft / a successful save."""
+    state = st.session_state
+    state.setdefault("draft_title", "")
+    state.setdefault("draft_guests", [])
+    state.setdefault("draft_items", [])
+    state.setdefault("draft_mode", SPLIT_MODES[0])
+    state.setdefault("draft_tax", 10.0)
+    state.setdefault("draft_service", 5.0)
+    state.setdefault("draft_payer", user["name"])
+    state.setdefault("draft_share_code", None)
+    return state
 
 
-def save_full_bill(
-    owner_id,
-    title,
-    participant_names,
-    items,
-    tax_amount,
-    service_amount,
-    payer_name,
-    total_paid,
-    hasil_split,
-):
-    """Saves bill, participants, items, shares, payment, and logic.py settlements."""
-    conn = None
-    try:
-        conn = data.get_conn()
-        cursor = conn.cursor()
+state = draft()
+participants = list(dict.fromkeys([user["name"]] + list(state.draft_guests)))
 
-        # 1. Insert into `bills`
-        share_code = generate_share_code()
-        cursor.execute(
-            """
-            INSERT INTO bills (owner_id, title, share_code, tax_amount, service_amount, discount_amount)
-            VALUES (%s, %s, %s, %s, %s, 0)
-            """,
-            (owner_id, title, share_code, tax_amount, service_amount),
+if state.draft_payer not in participants:
+    state.draft_payer = participants[0]
+
+ui.page_header("Record Bill")
+ui.user_bar(user)
+
+if state.draft_share_code:
+    ui.card(
+        f'<p class="sb-eyebrow">Bill saved</p>'
+        f'<p class="sb-title sb-title--lg" style="margin:6px 0 0;">Share code '
+        f'<span style="font-family:var(--sb-mono);letter-spacing:1px;color:var(--sb-primary);">'
+        f"{ui.esc(state.draft_share_code)}</span></p>"
+        '<p class="sb-subtitle" style="margin:6px 0 0;">Send this code to your table so they '
+        "can check what they owe.</p>",
+        tight=True,
+    )
+
+left, right = st.columns([7, 5], gap="large", vertical_alignment="top")
+
+# =====================================================================
+# Left column: setup
+# =====================================================================
+with left:
+    # --- Bill details -------------------------------------------------
+    with st.container(key="card-details"):
+        st.markdown('<p class="sb-title sb-title--lg">Bill Details</p>', unsafe_allow_html=True)
+        name_col, payer_col = st.columns(2, gap="medium")
+        with name_col:
+            state.draft_title = st.text_input(
+                "Restaurant Name",
+                value=state.draft_title,
+                placeholder="e.g. Sate Khas Senayan",
+                key="input_title",
+            )
+        with payer_col:
+            state.draft_payer = st.selectbox(
+                "Paid By",
+                participants,
+                index=participants.index(state.draft_payer),
+                key="input_payer",
+            )
+
+        st.markdown(
+                    '<p class="sb-eyebrow" style="display:flex;justify-content:space-between;'
+                    'margin-top:8px;">'
+                    "<span>People at the table</span>"
+                    f'<span style="letter-spacing:0;text-transform:none;font-weight:400;">'
+                    f"{len(participants)} {ui.plural(len(participants), 'person', 'people')}"
+                    "</span></p>",
+            unsafe_allow_html=True,
         )
-        bill_id = cursor.lastrowid
-
-        # 2. Insert into `participants`
-        participant_map = {}
-        for idx, p_name in enumerate(participant_names):
-            linked_user_id = owner_id if idx == 0 else None
-            cursor.execute(
-                "INSERT INTO participants (bill_id, user_id, display_name) VALUES (%s, %s, %s)",
-                (bill_id, linked_user_id, p_name),
-            )
-            participant_map[p_name] = cursor.lastrowid
-
-        # 3. Insert into `bill_items` and `item_shares`
-        for item in items:
-            cursor.execute(
-                "INSERT INTO bill_items (bill_id, name, price, qty) VALUES (%s, %s, %s, %s)",
-                (bill_id, item["name"], item["price"], item["qty"]),
-            )
-            item_id = cursor.lastrowid
-            for p_name in item["shared_by"]:
-                cursor.execute(
-                    "INSERT INTO item_shares (item_id, participant_id, units) VALUES (%s, %s, 1)",
-                    (item_id, participant_map[p_name]),
+        if participants:
+            st.markdown(
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;">'
+                + "".join(
+                    ui.chip(f"{name} · payer" if name == state.draft_payer else name)
+                    for name in participants
                 )
-
-        # 4. Insert into `payments`
-        payer_id = participant_map[payer_name]
-        cursor.execute(
-            "INSERT INTO payments (bill_id, paid_by, amount) VALUES (%s, %s, %s)",
-            (bill_id, payer_id, total_paid),
-        )
-
-        # 5. Save `settlements` calculated by logic.py
-        for p_name, final_owed in hasil_split.items():
-            if p_name == payer_name or final_owed <= 0:
-                continue
-            cursor.execute(
-                """
-                INSERT INTO settlements (bill_id, from_id, to_id, amount, is_paid)
-                VALUES (%s, %s, %s, %s, FALSE)
-                """,
-                (bill_id, participant_map[p_name], payer_id, final_owed),
+                + "</div>",
+                unsafe_allow_html=True,
             )
 
-        conn.commit()
-        return share_code, None
-
-    except pymysql.MySQLError as err:
-        if conn:
-            conn.rollback()
-        return None, f"Database error: {err}"
-    finally:
-        if conn:
-            conn.close()
-
-
-def render_splitbill_dashboard(user):
-    # Top Bar with User Info & Logout
-    col_title, col_home, col_user = st.columns([3, 1, 1])
-    with col_title:
-        st.markdown('<div class="brand-title">SplitBill</div>', unsafe_allow_html=True)
-        st.caption(f"Logged in as **{user['name']}** ({user['email']})")
-    with col_home:
-        if st.button("← Home", use_container_width=True):
-            st.switch_page("views/homePage.py")
-    with col_user:
-        if st.button("Logout", use_container_width=True):
-            st.session_state.logged_in = False
-            st.session_state.user_info = {}
-            st.rerun()
-
-    tab_create, tab_history = st.tabs(["+ Create New Bill", "My Bills & Settlements"])
-
-    # --- TAB 1: CREATE BILL ---
-    with tab_create:
-        bill_title = st.text_input("Event / Restaurant Name", placeholder="e.g., Makan Malam Blok M")
-
-        st.subheader("1. Participants")
-        guests_raw = st.text_input(
-            "Add friends (comma-separated)",
-            placeholder="e.g., Andi, Siti, Reza",
-            help="You are automatically included as the bill creator.",
-        )
-        guest_list = [g.strip() for g in guests_raw.split(",") if g.strip()]
-        participants = list(dict.fromkeys([user["name"]] + guest_list))
-        st.info(f"Splitting between ({len(participants)}): **{', '.join(participants)}**")
-
-        st.subheader("2. Order Items")
-        if "draft_items" not in st.session_state:
-            st.session_state.draft_items = []
-
-        with st.form("add_item_form", clear_on_submit=True):
-            c1, c2, c3 = st.columns([3, 2, 1])
-            item_name = c1.text_input("Item Name", placeholder="Nasi Goreng")
-            item_price = c2.number_input("Unit Price (Rp)", min_value=0, step=1000)
-            item_qty = c3.number_input("Qty", min_value=1, value=1, step=1)
-            shared_by = st.multiselect("Who shared this item?", participants, default=participants)
-
-            if st.form_submit_button("Add Item"):
-                if item_name.strip() and item_price > 0 and shared_by:
-                    st.session_state.draft_items.append(
-                        {
-                            "name": item_name.strip(),
-                            "price": int(item_price),
-                            "qty": int(item_qty),
-                            "shared_by": shared_by,
-                        }
-                    )
+        guest_col, add_col = st.columns([3, 1], vertical_alignment="bottom", gap="small")
+        with guest_col:
+            new_guest = st.text_input(
+                "Add a friend",
+                placeholder="Type a friend's name…",
+                key="input_new_guest",
+            )
+        with add_col:
+            if st.button("Add Person", use_container_width=True):
+                clean = (new_guest or "").strip()
+                if not clean:
+                    st.toast("Type a name first.", icon=":material/info:")
+                elif clean in participants:
+                    st.toast(f"{clean} is already at the table.", icon=":material/info:")
                 else:
-                    st.warning("Enter an item name, price > 0, and at least one participant.")
+                    state.draft_guests = list(state.draft_guests) + [clean]
+                    st.rerun()
 
-        if st.session_state.draft_items:
-            for i, it in enumerate(st.session_state.draft_items):
-                st.write(
-                    f"**{i+1}. {it['name']}** ({it['qty']} × Rp {it['price']:,}) — "
-                    f"Shared by: *{', '.join(it['shared_by'])}*"
+        if len(participants) > 1:
+            removable = [name for name in participants if name != user["name"]]
+            with st.expander("Remove someone"):
+                victim = st.selectbox("Participant", removable, key="remove_pick")
+                if st.button("Remove", key="remove_btn"):
+                    state.draft_guests = [
+                        name for name in state.draft_guests if name != victim
+                    ]
+                    cleaned = []
+                    for item in state.draft_items:
+                        eaters = [name for name in item["shared_by"]
+                                  if name != victim]
+                        if eaters:  # drop items nobody shares any more
+                            item["shared_by"] = eaters
+                            cleaned.append(item)
+                    state.draft_items = cleaned
+                    if state.draft_payer == victim:
+                        state.draft_payer = user["name"]
+                    st.rerun()
+
+    # --- Split mode + items -------------------------------------------
+    with st.container(key="card-items"):
+        state.draft_mode = st.radio(
+            "Split mode",
+            SPLIT_MODES,
+            index=SPLIT_MODES.index(state.draft_mode),
+            horizontal=True,
+            label_visibility="collapsed",
+            key="input_mode",
+        )
+
+        if state.draft_mode == "Bagi per Item":
+            if state.draft_items:
+                for index, item in enumerate(state.draft_items):
+                    row_title, row_amount, row_remove = st.columns(
+                        [6, 2, 1], vertical_alignment="center", gap="small"
+                    )
+                    with row_title:
+                        st.markdown(
+                                                    f'<p class="sb-title sb-title--xs">{ui.esc(item["name"])}'
+                                                    f'<span class="sb-note sb-note--sm" style="font-weight:400;display:block;">'
+                            f'{item["qty"]} × {ui.format_rp(item["price"])} · shared by '
+                            f'{ui.esc(", ".join(item["shared_by"]))}</span></p>',
+                            unsafe_allow_html=True,
+                        )
+                    with row_amount:
+                        st.markdown(
+                            f'<p class="sb-money sb-title" style="text-align:right;margin:0;">'
+                            f'{ui.format_rp(item["price"] * item["qty"])}</p>',
+                            unsafe_allow_html=True,
+                        )
+                    with row_remove:
+                        if st.button(
+                            "",
+                            key=f"del_item_{index}",
+                            icon=":material/delete:",
+                            help="Remove item",
+                            type="tertiary",
+                        ):
+                            state.draft_items = [
+                                entry
+                                for position, entry in enumerate(state.draft_items)
+                                if position != index
+                            ]
+                            st.rerun()
+            else:
+                st.markdown(
+                    '<p class="sb-note">No dishes yet — add the first one below.</p>',
+                    unsafe_allow_html=True,
                 )
-            if st.button("Clear Items"):
-                st.session_state.draft_items = []
+
+            scoped_form = st.container(key="card-add-item")
+            with scoped_form:
+                st.markdown(
+                    '<div style="height:1px;background:var(--sb-outline-variant);'
+                    'margin:2px 0 12px;"></div>',
+                    unsafe_allow_html=True,
+                )
+                with st.form("add_item_form", clear_on_submit=True, border=False):
+                    dish_col, price_col = st.columns([3, 2], gap="small")
+                    with dish_col:
+                        dish_name = st.text_input(
+                            "Dish or Drink", placeholder="e.g. Tahu Gejrot"
+                        )
+                    with price_col:
+                        price = st.number_input(
+                            "Price (Rp)",
+                            min_value=0,
+                            step=1000,
+                            value=None,
+                            placeholder="35000",
+                        )
+                    qty_col, who_col = st.columns([1, 3], gap="small")
+                    with qty_col:
+                        qty = st.number_input("Qty", min_value=1, value=1, step=1)
+                    with who_col:
+                        shared_by = st.multiselect(
+                            "Who shared it?", participants, default=participants
+                        )
+
+                    submitted = st.form_submit_button(
+                        "Add Item", type="primary", icon=":material/add:"
+                    )
+            if submitted:
+                if not (dish_name or "").strip():
+                    st.warning("Give the dish a name.")
+                elif not price:
+                    st.warning("Enter a price above zero.")
+                elif not shared_by:
+                    st.warning("Pick at least one person who shared it.")
+                else:
+                    state.draft_items = list(state.draft_items) + [
+                        {
+                            "name": dish_name.strip(),
+                            "price": int(price),
+                            "qty": int(qty),
+                            "shared_by": list(shared_by),
+                        }
+                    ]
+                    st.rerun()
+
+        else:  # Bagi Rata
+            ui.banner(
+                "Equal split across the table",
+                "The grand total (including PB1 tax and service charge) is divided equally "
+                "among everyone at the table.",
+                icon="groups",
+            )
+
+    # --- Tax & service -------------------------------------------------
+    with st.container(key="card-tax"):
+        st.markdown('<p class="sb-title">Tax &amp; Service Charge</p>', unsafe_allow_html=True)
+        tax_col, service_col = st.columns(2, gap="medium")
+        with tax_col:
+            state.draft_tax = st.number_input(
+                "PB1 Restaurant Tax (%)",
+                min_value=0.0,
+                max_value=30.0,
+                step=1.0,
+                value=float(state.draft_tax),
+                format="%g",
+                key="input_tax",
+            )
+        with service_col:
+            state.draft_service = st.number_input(
+                "Service Charge (%)",
+                min_value=0.0,
+                max_value=30.0,
+                step=1.0,
+                value=float(state.draft_service),
+                format="%g",
+                key="input_service",
+            )
+        ui.banner(
+            "How tax is shared",
+            "Tax and service are spread proportionally over each person's ordered items, "
+            "so the shares always add up to the grand total.",
+            icon="info",
+        )
+
+# =====================================================================
+# Compute the live split
+# =====================================================================
+logic_items = [
+    {"nama": item["name"], "harga": item["price"] * item["qty"], "pemakan": item["shared_by"]}
+    for item in state.draft_items
+]
+
+error_message = None
+totals = {"subtotal": 0, "service_amount": 0, "tax_amount": 0, "grand_total": 0}
+shares: dict[str, int] = {}
+
+if state.draft_items:
+    try:
+        totals = logic.hitung_total(logic_items, state.draft_tax, state.draft_service)
+        per_item = logic.bagi_per_item(
+            logic_items, participants, state.draft_tax, state.draft_service
+        )
+        if state.draft_mode == "Bagi Rata":
+            shares = logic.bagi_rata(totals["grand_total"], participants)
+        else:
+            shares = per_item
+    except ValueError as err:
+        error_message = str(err)
+        totals = {"subtotal": 0, "service_amount": 0, "tax_amount": 0, "grand_total": 0}
+        shares = {}
+
+# =====================================================================
+# Right column: live split summary
+# =====================================================================
+with right:
+    with st.container(key="card-summary"):
+        st.markdown(
+            '<p class="sb-title sb-title--lg">Live Split Summary</p>'
+            f'<p class="sb-subtitle">{ui.esc(state.draft_mode)} · Paid by '
+            f"<strong>{ui.esc(state.draft_payer)}</strong></p>",
+            unsafe_allow_html=True,
+        )
+
+        if error_message:
+            st.error(error_message)
+
+        grand_total = totals["grand_total"]
+        st.markdown(
+            '<div style="display:flex;justify-content:space-between;padding:6px 0;">'
+            '<span class="sb-note">Subtotal</span>'
+            f'<span class="sb-money sb-note">{ui.format_rp(totals["subtotal"])}</span></div>'
+            '<div style="display:flex;justify-content:space-between;padding:6px 0;">'
+            f'<span class="sb-note">PB1 Tax ({state.draft_tax:g}%)</span>'
+            f'<span class="sb-money sb-note">{ui.format_rp(totals["tax_amount"])}</span></div>'
+            '<div style="display:flex;justify-content:space-between;padding:6px 0;">'
+            f'<span class="sb-note">Service Charge ({state.draft_service:g}%)</span>'
+            f'<span class="sb-money sb-note">{ui.format_rp(totals["service_amount"])}</span></div>'
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;'
+            'padding:12px 0 0;margin-top:6px;border-top:1px solid var(--sb-outline-variant);">'
+            '<span class="sb-title">Grand Total</span>'
+            f'<span class="sb-metric sb-money">{ui.format_rp(grand_total)}</span></div>',
+            unsafe_allow_html=True,
+        )
+
+        if shares:
+            st.markdown(
+                '<p class="sb-eyebrow" style="margin-top:14px;">Per-person share</p>',
+                unsafe_allow_html=True,
+            )
+            rows_html = []
+            for name, amount in shares.items():
+                tag = "payer" if name == state.draft_payer else "owes"
+                badge_html = ui.badge("payer", "info") if name == state.draft_payer else ""
+                rows_html.append(
+                    '<div style="display:flex;align-items:center;justify-content:space-between;'
+                    'gap:12px;padding:8px 0;border-bottom:1px solid var(--sb-outline-variant);">'
+                    f'<span class="sb-note" style="color:var(--sb-on-surface);font-weight:600;">'
+                    f"{ui.esc(name)} {badge_html}</span>"
+                    f'<span class="sb-title sb-money" style="margin:0;">'
+                    f"{ui.format_rp(amount)}</span></div>"
+                )
+            st.markdown("".join(rows_html), unsafe_allow_html=True)
+            st.markdown(
+                f'<p class="sb-note" style="margin-top:10px;">Shares add up to '
+                f"{ui.format_rp(sum(shares.values()))}, matching the receipt.</p>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                '<p class="sb-note" style="margin-top:12px;">Add an item and the per-person '
+                "breakdown appears here.</p>",
+                unsafe_allow_html=True,
+            )
+
+        st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
+        save_col, reset_col = st.columns([2, 1], gap="small")
+        with save_col:
+            save_clicked = st.button(
+                "Save & Track Debts", type="primary", use_container_width=True
+            )
+        with reset_col:
+            if st.button("Reset", use_container_width=True):
+                for key in (
+                    "draft_title",
+                    "draft_guests",
+                    "draft_items",
+                    "draft_mode",
+                    "draft_tax",
+                    "draft_service",
+                    "draft_payer",
+                    "draft_share_code",
+                ):
+                    st.session_state.pop(key, None)
+                for key in ("input_title", "input_payer", "input_mode", "input_tax", "input_service"):
+                    st.session_state.pop(key, None)
                 st.rerun()
 
-        st.subheader("3. Split Mode, Tax, Service & Payer")
-        split_mode = st.radio(
-            "Split Mode",
-            ["Bagi per Item", "Bagi Rata"],
-            horizontal=True,
+if save_clicked:
+    if not (state.draft_title or "").strip():
+        st.error("Please enter an Event / Restaurant Name.")
+    elif not state.draft_items:
+        st.error("Add at least one item before saving.")
+    elif error_message:
+        st.error(error_message)
+    else:
+        code, failure = data.save_full_bill(
+            owner_id=user["id"],
+            title=state.draft_title.strip(),
+            participant_names=participants,
+            items=[
+                {
+                    "name": item["name"],
+                    "price": item["price"],
+                    "qty": item["qty"],
+                    "shared_by": item["shared_by"],
+                }
+                for item in state.draft_items
+            ],
+            tax_amount=totals["tax_amount"],
+            service_amount=totals["service_amount"],
+            payer_name=state.draft_payer,
+            total_paid=grand_total,
+            hasil_split=shares,
         )
-
-        c_tax, c_srv = st.columns(2)
-        pajak_persen = c_tax.number_input("Tax / PB1 (%)", min_value=0.0, value=10.0, step=1.0)
-        service_persen = c_srv.number_input("Service Charge (%)", min_value=0.0, value=5.0, step=1.0)
-        payer = st.selectbox("Who paid the bill upfront?", participants)
-
-        # Format items for logic.py
-        logic_items = [
-            {
-                "nama": it["name"],
-                "harga": it["price"] * it["qty"],
-                "pemakan": it["shared_by"],
-            }
-            for it in st.session_state.draft_items
-        ]
-
-        hasil_split = {}
-        grand_total = 0
-        subtotal = sum(it["harga"] for it in logic_items)
-        service_rp = round(subtotal * service_persen / 100)
-        tax_rp = round((subtotal + service_rp) * pajak_persen / 100)
-
-        if logic_items:
-            per_item_result = logic.bagi_per_item(
-                logic_items,
-                participants,
-                pajak_persen=pajak_persen,
-                service_persen=service_persen,
-            )
-            grand_total = sum(per_item_result.values())
-
-            if split_mode == "Bagi Rata":
-                hasil_split = logic.bagi_rata(grand_total, participants)
-            else:
-                hasil_split = per_item_result
-
-            st.metric("Grand Total", f"Rp {grand_total:,}")
-            with st.expander("Preview Split Breakdown", expanded=True):
-                for nama, jumlah in hasil_split.items():
-                    status_txt = " (Payer)" if nama == payer else f" → owes {payer}"
-                    st.write(f"- **{nama}**: Rp {jumlah:,}{status_txt}")
+        if failure:
+            st.error(failure)
         else:
-            st.metric("Grand Total", "Rp 0")
-
-        if st.button("Save & Calculate Split", type="primary"):
-            if not bill_title.strip():
-                st.error("Please enter an Event / Restaurant Name.")
-            elif not st.session_state.draft_items:
-                st.error("Add at least one item before saving.")
-            else:
-                code, err = save_full_bill(
-                    owner_id=user["id"],
-                    title=bill_title.strip(),
-                    participant_names=participants,
-                    items=st.session_state.draft_items,
-                    tax_amount=tax_rp,
-                    service_amount=service_rp,
-                    payer_name=payer,
-                    total_paid=grand_total,
-                    hasil_split=hasil_split,
-                )
-                if err:
-                    st.error(err)
-                else:
-                    st.session_state.draft_items = []
-                    st.success(f"Bill saved! Share Code: **{code}**")
-
-    # --- TAB 2: VIEW BILLS & SETTLEMENTS ---
-    with tab_history:
-        conn = data.get_conn()
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "SELECT id, title, share_code, status, created_at FROM bills WHERE owner_id = %s ORDER BY id DESC",
-                (user["id"],),
-            )
-            my_bills = cursor.fetchall()
-
-            if not my_bills:
-                st.info("You haven't created any bills yet.")
-            else:
-                for b in my_bills:
-                    with st.expander(f"{b['title']} — Code: {b['share_code']} ({b['status'].upper()})"):
-                        cursor.execute(
-                            """
-                            SELECT s.id, p_from.display_name AS debtor, p_to.display_name AS creditor,
-                                   s.amount, s.is_paid
-                            FROM settlements s
-                            JOIN participants p_from ON s.from_id = p_from.id
-                            JOIN participants p_to ON s.to_id = p_to.id
-                            WHERE s.bill_id = %s
-                            """,
-                            (b["id"],),
-                        )
-                        debts = cursor.fetchall()
-                        if not debts:
-                            st.write("No debts recorded for this bill.")
-                        for d in debts:
-                            col_d, col_btn = st.columns([3, 1])
-                            status_label = "PAID" if d["is_paid"] else "UNPAID"
-                            col_d.write(
-                                f"**{d['debtor']}** owes **{d['creditor']}**: "
-                                f"**Rp {d['amount']:,}** (`{status_label}`)"
-                            )
-                            if not d["is_paid"]:
-                                if col_btn.button("Mark Paid", key=f"pay_{d['id']}"):
-                                    data.mark_settlement_paid(d["id"], paid=True)
-                                    st.rerun()
-        conn.close()
-
-
-# Entry point guard
-if not st.session_state.get("logged_in"):
-    st.switch_page("views/loginPage.py")
-else:
-    render_splitbill_dashboard(st.session_state.user_info)
+            st.session_state.draft_share_code = code
+            st.session_state.draft_items = []
+            st.session_state.draft_title = ""
+            for key in ("input_title",):
+                st.session_state.pop(key, None)
+            st.toast(f"Bill saved · share code {code}", icon=":material/check_circle:")
+            st.rerun()

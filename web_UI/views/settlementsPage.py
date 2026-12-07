@@ -8,6 +8,7 @@ from __future__ import annotations
 import streamlit as st
 
 import data
+import services
 import ui
 
 ui.require_login()
@@ -21,7 +22,7 @@ ui.user_bar(user)
 # Bill selector
 # ---------------------------------------------------------------
 try:
-    bills = data.list_bills_for_owner(user["id"])
+    bills = services.list_bills_for_owner(user["id"])
 except Exception as err:  # noqa: BLE001
     st.error(f"Could not load your bills: {err}")
     st.stop()
@@ -58,7 +59,7 @@ bill = next(item for item in bills if item["id"] == bill_id)
 # Context banner
 # ---------------------------------------------------------------
 try:
-    settlements = data.get_bill_settlements(bill_id)
+    settlements = services.get_bill_settlements(bill_id)
 except Exception as err:  # noqa: BLE001
     st.error(f"Could not load settlements: {err}")
     st.stop()

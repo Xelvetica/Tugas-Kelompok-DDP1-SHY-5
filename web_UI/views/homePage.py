@@ -5,15 +5,15 @@ Mirrors Design/splitbill_bills_home_refined/code.html.
 
 import streamlit as st
 
-import data
+import services
 import ui
 
 ui.require_login()
 user = st.session_state.user_info
 
 try:
-    balance = data.get_user_balance(user["id"])
-    bills = data.list_bills_for_owner(user["id"])
+    balance = services.get_user_balance(user["id"])
+    bills = services.list_bills_for_owner(user["id"])
 except Exception as err:  # noqa: BLE001 - NFR-6: never surface a traceback
     ui.page_header("Bills")
     st.error(f"Could not load your bills: {err}")

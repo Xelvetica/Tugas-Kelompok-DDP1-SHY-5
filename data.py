@@ -10,7 +10,7 @@ Pengaturan koneksi dibaca dari environment variable, supaya password
 tidak pernah ditulis di kode (dan tidak ikut ke GitHub):
     DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
 Default-nya cocok untuk XAMPP di laptop (root, tanpa password).
-
+UPDATE: ada referral code yash
 """
 
 # ---------------------------------------------------------------

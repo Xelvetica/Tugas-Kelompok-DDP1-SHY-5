@@ -1,0 +1,7 @@
+# Dependencies for deploying the SplitBill web UI on Streamlit Cloud.
+# Entry point: web_UI/splitbill_app.py
+
+streamlit==1.68.0
+PyMySQL==2.2.8
+python-dotenv==1.2.3
+certifi==2026.11.20

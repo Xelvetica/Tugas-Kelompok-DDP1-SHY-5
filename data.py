@@ -87,7 +87,9 @@ def _execute(sql, params=()):
 
 
 def _generate_share_code(length=6):
-    alphabet = string.ascii_uppercase + string.digits
+    # Tanpa 0, O, 1, I, L supaya kode mudah dibaca/diketik saat dibagikan.
+    # Kode lama (misalnya ABC123) tetap bisa dicari seperti biasa.
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
     return "".join(secrets.choice(alphabet) for _ in range(length))
 
 
@@ -183,7 +185,15 @@ def get_bill(bill_id):
 
 
 def get_bill_by_code(share_code):
-    row = _query("SELECT id FROM bills WHERE share_code = %s", (share_code,), one=True)
+    """
+    Cari bill dari kode berbagi (referral) yang diketik pengguna.
+    Huruf kecil dan spasi di sekitar kode diabaikan: " abc123 " sama dengan "ABC123".
+    Kembalikan dict bill lengkap (seperti get_bill), atau None kalau kode tidak ada.
+    """
+    code = (share_code or "").strip().upper()
+    if not code:
+        return None
+    row = _query("SELECT id FROM bills WHERE share_code = %s", (code,), one=True)
     return get_bill(row["id"]) if row else None
 
 

@@ -84,44 +84,35 @@ def plural(count: int, singular: str, plural_form: str | None = None) -> str:
 # Chrome
 # ---------------------------------------------------------------
 def page_header(active: str, *, show_new_bill: bool = True) -> None:
-    """App header: burger menu (nav + logout), wordmark and the primary action."""
-    with st.container(
-        key="app-header", horizontal=True, vertical_alignment="center", gap="small"
-    ):
-        with st.popover("", icon=":material/menu:", key="app-menu"):
-            for label, target in NAV_PAGES:
-                # The current page gets a keyed wrapper so style.css can
-                # highlight it (Streamlit's own active state is not exposed).
-                key = (
-                    "nav-active"
-                    if label == active
-                    else f"nav-{label.lower().replace(' ', '-')}"
+    """App header: wordmark, underline nav and the 'Split New Bill' action."""
+    nav_col, action_col = st.columns([5, 2], vertical_alignment="center", gap="large")
+
+    with nav_col:
+            # Brand and links in one horizontal row, so the underline tabs sit
+            # right after the wordmark like the design reference.
+            with st.container(key="app-brand-nav", horizontal=True, gap="large", width="content"):
+                st.markdown(
+                    '<div class="sb-brand sb-brand--sm">SplitBill</div>', unsafe_allow_html=True
                 )
-                with st.container(key=key, width="stretch"):
-                    st.page_link(target, label=label)
-            st.markdown('<div class="sb-menu-divider"></div>', unsafe_allow_html=True)
-            if st.button("Logout", icon=":material/logout:", key="menu-logout"):
-                logout()
+                with st.container(key="app-nav", horizontal=True, gap="large", width="content"):
+                    for label, target in NAV_PAGES:
+                        # The current page gets a keyed wrapper so style.css can
+                        # underline it (Streamlit's own active state is not exposed).
+                        key = "nav-active" if label == active else f"nav-{label.lower().replace(' ', '-')}"
+                        with st.container(key=key, width="content"):
+                            st.page_link(target, label=label)
 
-        st.markdown(
-            '<div class="sb-brand sb-brand--sm">SplitBill</div>', unsafe_allow_html=True
-        )
-
+    with action_col:
         if show_new_bill:
-            if st.button(
-                "Split New Bill",
-                type="primary",
-                icon=":material/add:",
-                key="header-new-bill",
-            ):
+            if st.button("Split New Bill", type="primary", icon=":material/add:", use_container_width=True):
                 st.switch_page("views/splitbillPage.py")
 
     st.markdown('<div class="sb-header"></div>', unsafe_allow_html=True)
 
 
 def user_bar(user: dict, *, show_home: bool = False) -> None:
-    """Signed-in identity line. Navigation and Logout live in the burger menu."""
-    text_col, home_col = st.columns([6, 1.4], vertical_alignment="center")
+    """Signed-in identity plus the Home/Logout actions for inner pages."""
+    text_col, home_col, out_col = st.columns([6, 1.4, 1.4], vertical_alignment="center")
     with text_col:
         st.markdown(
             f'<p class="sb-note">Signed in as '
@@ -131,6 +122,9 @@ def user_bar(user: dict, *, show_home: bool = False) -> None:
     with home_col:
         if show_home and st.button("Home", use_container_width=True):
             st.switch_page("views/homePage.py")
+    with out_col:
+        if st.button("Logout", use_container_width=True):
+            logout()
 
 
 def logout() -> None:
@@ -227,12 +221,10 @@ def section_note(text: str) -> None:
 
 
 def bill_row(bill: dict) -> None:
-    """One ledger line: title + meta on the left, status pill + amount on the right.
+    """One ledger line: title link, meta, status pill and amount.
 
-    Built from a horizontal container (a real flex row) rather than st.columns,
-    because st.columns stacks vertically on narrow screens and pushed the badge
-    and amount below the subtitle. The title is a native page_link so it
-    navigates in-app instead of opening a new tab.
+    Uses native Streamlit elements so the whole line stays accessible and
+    the title/open link carries ?bill=<id> to the settlement tracker.
     """
     settled = bill["status"] == "settled"
     unpaid = int(bill.get("unpaid_count") or 0)
@@ -245,31 +237,32 @@ def bill_row(bill: dict) -> None:
         status_html = badge("No debts", "muted")
 
     people = int(bill.get("num_participants") or 0)
-    amount_cls = "sb-bill-row__amount sb-bill-row__amount--muted" if settled else "sb-bill-row__amount"
+    title_col, meta_col, status_col, amount_col = st.columns(
+        [3.2, 4.2, 1.8, 1.8], vertical_alignment="center", gap="medium"
+    )
 
-    with st.container(
-        key=f"bill-row-{bill['id']}",
-        horizontal=True,
-        vertical_alignment="top",
-        gap="medium",
-        wrap=False,
-    ):
-        with st.container(key=f"bill-main-{bill['id']}", width="stretch"):
-            st.page_link(
-                "views/settlementsPage.py",
-                label=bill["title"],
-                query_params={"bill": bill["id"]},
-            )
-            st.markdown(
-                '<p class="sb-bill-row__meta">'
-                f"{format_date(bill.get('created_at'))} · paid by "
-                f"<strong>{esc(bill.get('payer_name'))}</strong> · "
-                f"{people} {plural(people, 'person', 'people')}</p>",
-                unsafe_allow_html=True,
-            )
-        with st.container(key=f"bill-side-{bill['id']}", width="content"):
-            st.markdown(status_html, unsafe_allow_html=True)
-            st.markdown(
-                f'<p class="{amount_cls} sb-money">{format_rp(bill["grand_total"])}</p>',
-                unsafe_allow_html=True,
-            )
+    with title_col:
+        st.page_link(
+            "views/settlementsPage.py",
+            label=bill["title"],
+            query_params={"bill": bill["id"]},
+        )
+    with meta_col:
+        st.markdown(
+            f'<p class="sb-subtitle" style="margin:0;">'
+            f"{format_date(bill.get('created_at'))} · paid by "
+            f"<strong>{esc(bill.get('payer_name'))}</strong> · "
+            f"{people} {plural(people, 'person', 'people')}</p>",
+            unsafe_allow_html=True,
+        )
+    with status_col:
+        st.markdown(
+            f'<div style="text-align:right;">{status_html}</div>', unsafe_allow_html=True
+        )
+    with amount_col:
+        amount_cls = "sb-subtitle sb-money" if settled else "sb-title sb-money"
+        st.markdown(
+            f'<p class="{amount_cls}" style="margin:0;text-align:right;">'
+            f'{format_rp(bill["grand_total"])}</p>',
+            unsafe_allow_html=True,
+        )

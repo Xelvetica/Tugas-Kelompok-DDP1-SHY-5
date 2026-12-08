@@ -89,7 +89,7 @@ body,
 [data-testid="stMainBlockContainer"] {
   max-width: 1200px;
   margin-inline: auto;
-  padding: 22px 24px 56px;
+  padding: 28px 24px 72px;
 }
 
 /* The Streamlit toolbar would otherwise sit on top of the app header. */
@@ -120,9 +120,9 @@ body,
   overflow: visible;
 }
 
-/* Vertical rhythm: page sections breathe at 14px. */
+/* Vertical rhythm: page sections breathe at 24px. */
 [data-testid="stMain"] [data-testid="stVerticalBlock"] {
-  gap: 14px;
+  gap: 16px;
 }
 
 /* Nested blocks (cards, tabs) keep their own tighter rhythm. */
@@ -241,38 +241,47 @@ h4,
 
 .stMarkdown .sb-header {
   border-bottom: 1px solid var(--sb-outline-variant);
-  padding-bottom: 14px;
-  margin-bottom: 4px;
+  padding-bottom: 16px;
+  margin-bottom: 8px;
 }
 
-/* st.page_link navigation inside the burger menu. */
+/* st.page_link navigation: underline tab treatment. */
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: var(--sb-radius-md);
+  padding: 0 0 6px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   color: var(--sb-on-surface-variant);
   font-family: var(--sb-body);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.1px;
   text-decoration: none;
-  transition: color 120ms ease-out, background-color 120ms ease-out;
+  transition: color 120ms ease-out, border-color 120ms ease-out;
+}
+
+/* Streamlit renders the default page (Bills) with an empty href, so a
+   generic [href=""] rule must never imply "current". Only the keyed active
+   wrapper marks the current page. */
+[data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"][href=""] {
+  color: var(--sb-on-surface-variant);
+  border-bottom-color: transparent;
 }
 
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover {
-  color: var(--sb-primary);
-  background: var(--sb-primary-soft);
+  color: var(--sb-secondary);
+  border-bottom-color: var(--sb-outline-variant);
 }
 
-/* Only the keyed active wrapper marks the current page. */
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"],
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover,
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"][href=""] {
-  background: var(--sb-primary-soft);
-  box-shadow: inset 3px 0 0 var(--sb-primary);
+  background: transparent;
+  box-shadow: none;
   color: var(--sb-primary);
+  border-bottom-color: var(--sb-primary);
+}
 }
 
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {
@@ -282,33 +291,19 @@ h4,
   color: inherit;
 }
 
-/* Header row: burger, brand and the primary action on one line. */
-.st-key-app-header {
-  align-items: center;
-  gap: 12px;
-  flex-wrap: nowrap;
+.st-key-app-brand-nav {
+  align-items: flex-end;
+  gap: 16px;
 }
 
-.st-key-app-header > [data-testid="stElementContainer"] {
-  flex: 0 0 auto;
+.st-key-app-nav {
+  align-items: flex-end;
+  gap: 24px;
 }
 
-/* The primary action takes the remaining width and right-aligns itself. */
-.st-key-app-header > [data-testid="stElementContainer"]:last-child {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.st-key-app-header > [data-testid="stElementContainer"]:last-child [data-testid="stButton"] {
-  display: flex;
-  justify-content: flex-end;
-  width: auto;
-}
-
-.st-key-app-header > [data-testid="stElementContainer"]:last-child
-  [data-testid="stBaseButton-primary"] {
+.st-key-app-nav [data-testid="stPageLink"],
+.st-key-nav-active [data-testid="stPageLink"],
+[class*="st-key-nav-"] [data-testid="stPageLink"] {
   width: auto;
 }
 
@@ -318,49 +313,6 @@ h4,
   border: none;
   box-shadow: none;
   padding: 0;
-}
-
-/* Burger trigger: square icon button, no label. */
-.st-key-app-menu [data-testid="stPopoverButton"] {
-  padding: 0;
-  width: 40px;
-  min-height: 40px;
-  justify-content: center;
-  border-radius: var(--sb-radius-md);
-}
-
-.st-key-app-menu [data-testid="stPopoverButton"] p {
-  display: none;
-}
-
-/* Menu panel: one column of full-width rows. */
-[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
-  gap: 2px;
-}
-
-[data-testid="stPopoverBody"] [data-testid="stPageLink"],
-[data-testid="stPopoverBody"] [data-testid="stElementContainer"] {
-  width: 100%;
-}
-
-[data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] {
-  width: 100%;
-  justify-content: flex-start;
-  border-color: transparent;
-  padding: 9px 12px;
-  min-height: 40px;
-}
-
-[data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"]:hover {
-  background: var(--sb-primary-soft);
-  border-color: transparent;
-  color: var(--sb-primary);
-}
-
-.stMarkdown .sb-menu-divider {
-  height: 1px;
-  margin: 6px 0;
-  background: var(--sb-outline-variant);
 }
 
 /* --------------------------------------------------------------------------
@@ -760,7 +712,7 @@ h4,
 }
 
 .stMarkdown .sb-card--tight {
-  padding: 12px 18px;
+  padding: 16px 20px;
 }
 
 .stMarkdown .sb-card--muted {
@@ -769,22 +721,13 @@ h4,
 }
 
 /* Settlement debt cards: content and its action share one surface. */
-[data-testid="stMain"] [class*="st-key-debt-card-"] {
+[class*="st-key-debt-card-"] {
   background: var(--sb-surface-container);
   border: 1.5px solid rgba(27, 78, 88, 0.6);
   border-radius: var(--sb-radius-lg);
   box-shadow: var(--sb-shadow-card);
-  padding: 14px 18px;
-  gap: 8px;
-}
-
-/* Debt card internals: heading block, amount and action sit close together. */
-[class*="st-key-debt-card-"] [data-testid="stMarkdownContainer"] p {
-  margin: 0;
-}
-
-[class*="st-key-debt-card-"] [data-testid="stElementContainer"] {
-  margin: 0;
+  padding: 22px 24px;
+  gap: 0;
 }
 
 /* Ledger rows: title + meta on the left, status pill and amount on the right. */
@@ -793,49 +736,36 @@ h4,
   border: 1px solid var(--sb-outline-variant);
   border-radius: var(--sb-radius-lg);
   box-shadow: var(--sb-shadow-card);
-  padding: 6px 24px;
+  padding: 0 24px;
   gap: 0;
 }
 
-/* The global vertical-block rhythm must not add space between ledger rows. */
-.st-key-bill-ledger > [data-testid="stVerticalBlock"] {
-  gap: 0;
-}
-
-/* Each ledger line is one flex row divided by a hairline. */
-.st-key-bill-ledger [class*="st-key-bill-row-"] {
-  align-items: center;
-  gap: 24px;
-  margin: 0;
-  padding: 14px 0;
+/* Each ledger line is an st.columns row divided by a hairline. */
+.st-key-bill-ledger [data-testid="stHorizontalBlock"] {
+  gap: 16px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--sb-outline-variant);
+  align-items: center;
+  transition: background-color 120ms ease-out;
 }
 
-.st-key-bill-ledger [class*="st-key-bill-row-"]:last-child {
+.st-key-bill-ledger [data-testid="stHorizontalBlock"]:last-of-type {
   border-bottom: none;
 }
 
-/* Left column: title on top, meta underneath. */
-.st-key-bill-ledger [class*="st-key-bill-main-"] {
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 3px;
+.st-key-bill-ledger [data-testid="stElementContainer"] {
+  width: auto;
 }
 
-/* Streamlit gives page links a negative vertical margin; flatten it so the
-   title and the badge share the same top edge. */
-.st-key-bill-ledger [class*="st-key-bill-main-"] > [data-testid="stElementContainer"] {
-  margin: 0;
-}
-
-/* Title link reads as a heading, not a nav tab. */
-.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a {
+/* Ledger title links read as plain text until hovered. */
+.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] {
   padding: 0;
   border-bottom: none;
   color: var(--sb-secondary);
 }
 
-.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a p {
+/* Bill row typography: link, meta, status and amount share one baseline grid. */
+.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {
   font-family: var(--sb-display);
   font-size: 18px;
   font-weight: 600;
@@ -843,41 +773,25 @@ h4,
   color: inherit;
 }
 
-.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a:hover,
-.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a:hover p {
+.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover,
+.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover p {
   color: var(--sb-primary);
   border-bottom-color: transparent;
 }
 
-.st-key-bill-ledger .sb-bill-row__meta {
-  margin: 0;
-  font-family: var(--sb-body);
+.st-key-bill-ledger .sb-subtitle {
   font-size: 13px;
   line-height: 18px;
-  color: var(--sb-on-surface-variant);
 }
 
-/* Right column: status pill stacked above the amount, both right-aligned. */
-.st-key-bill-ledger [class*="st-key-bill-side-"] {
-  flex: 0 0 auto;
-  text-align: right;
-  align-items: flex-end;
-  gap: 4px;
+/* Status pill and amount hug the right edge of the row. */
+.st-key-bill-ledger .sb-badge {
+  vertical-align: middle;
 }
 
-.st-key-bill-ledger .sb-bill-row__amount {
-  margin: 0;
-  font-family: var(--sb-display);
+.st-key-bill-ledger .sb-title.sb-money {
   font-size: 17px;
-  font-weight: 600;
-  line-height: 22px;
   letter-spacing: -0.1px;
-  color: var(--sb-secondary);
-}
-
-.st-key-bill-ledger .sb-bill-row__amount--muted {
-  font-weight: 500;
-  color: var(--sb-on-surface-variant);
 }
 
 /* Hide the empty label slot above the search field and filter row. */
@@ -1099,21 +1013,11 @@ h4,
   padding: 4px 0 8px;
 }
 
-/* The metric group takes the remaining width so the strip spans the page
-   instead of leaving a dead gap between the lead figure and the metrics. */
 .stMarkdown .sb-summary__group {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0;
-}
-
-/* Each metric takes an equal share, so the rules sit between the values
-   rather than floating in the middle of a gap. */
-.stMarkdown .sb-summary__group > .sb-summary__item {
-  flex: 1 1 0;
-  min-width: 0;
+  gap: 32px;
 }
 
 .stMarkdown .sb-summary__item {
@@ -1127,7 +1031,6 @@ h4,
   height: 32px;
   background: var(--sb-outline-variant);
   align-self: center;
-  flex: 0 0 auto;
 }
 
 /* --------------------------------------------------------------------------
@@ -1164,37 +1067,7 @@ h4,
 
 @media (max-width: 720px) {
   [data-testid="stMainBlockContainer"] {
-    padding: 16px 14px 96px;
-  }
-
-  .st-key-app-header {
-    gap: 10px;
-  }
-
-  /* Float the primary action at the bottom of the viewport on mobile only.
-     It leaves the header flow, so the header keeps just the burger + brand. */
-  .st-key-app-header > [data-testid="stElementContainer"]:last-child {
-    position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: 16px;
-    z-index: 1000;
-    flex: none;
-    width: auto;
-    display: block;
-  }
-
-  .st-key-app-header > [data-testid="stElementContainer"]:last-child [data-testid="stButton"] {
-    display: block;
-    width: 100%;
-  }
-
-  .st-key-app-header > [data-testid="stElementContainer"]:last-child
-    [data-testid="stBaseButton-primary"] {
-    width: 100%;
-    justify-content: center;
-    padding-inline: 16px;
-    box-shadow: 0 10px 26px -8px rgba(27, 78, 88, 0.55);
+    padding: 20px 16px 56px;
   }
 
   .sb-brand {

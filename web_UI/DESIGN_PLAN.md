@@ -33,7 +33,6 @@ the closest primitive and then skinned by `data-testid` (stable) rather than emo
 | `card-elevated` | `st.container(key="card-…")` | white surface, 1.5px teal border, 16px radius, ambient shadow |
 | `card-action` | keyed container + `st.button` | card holds its own action |
 | `card-interactive` | `st.page_link` inside a ledger row | title link, hover teal |
-| `nav-menu` | `st.popover` + `st.page_link` rows | burger trigger; page links and Logout in one panel |
 | `banner-info` / `-with-action` | `ui.banner()` HTML | teal-tinted panel, Material icon |
 | Badges / pills | `ui.badge()` / `ui.chip()` HTML | full-round, warning red / success olive / info teal |
 | Ledger sheet | `st.container(key="bill-ledger")` + `st.columns` rows | one bordered sheet, hairline dividers |
@@ -50,7 +49,7 @@ the closest primitive and then skinned by `data-testid` (stable) rather than emo
 ## 4. Shared layer
 
 `web_UI/ui.py` owns everything presentational: `format_rp` (Rp 40.425, tabular figures),
-`format_date`, `page_header` (wordmark + burger menu + Split New Bill), `user_bar`,
+`format_date`, `page_header` (wordmark + underline nav + Split New Bill), `user_bar`,
 `card`, `badge`, `chip`, `banner`, `summary_strip`, `bill_row`, `material_icons`.
 
 ## 5. Correctness dependency

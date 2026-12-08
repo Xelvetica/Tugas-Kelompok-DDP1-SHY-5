@@ -245,43 +245,34 @@ h4,
   margin-bottom: 8px;
 }
 
-/* st.page_link navigation: underline tab treatment. */
+/* st.page_link navigation inside the burger menu. */
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  padding: 0 0 6px;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--sb-radius-md);
   color: var(--sb-on-surface-variant);
   font-family: var(--sb-body);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.1px;
   text-decoration: none;
-  transition: color 120ms ease-out, border-color 120ms ease-out;
-}
-
-/* Streamlit renders the default page (Bills) with an empty href, so a
-   generic [href=""] rule must never imply "current". Only the keyed active
-   wrapper marks the current page. */
-[data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"][href=""] {
-  color: var(--sb-on-surface-variant);
-  border-bottom-color: transparent;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
 }
 
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover {
-  color: var(--sb-secondary);
-  border-bottom-color: var(--sb-outline-variant);
+  color: var(--sb-primary);
+  background: var(--sb-primary-soft);
 }
 
+/* Only the keyed active wrapper marks the current page. */
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"],
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover,
 .st-key-nav-active [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"][href=""] {
-  background: transparent;
-  box-shadow: none;
+  background: var(--sb-primary-soft);
+  box-shadow: inset 3px 0 0 var(--sb-primary);
   color: var(--sb-primary);
-  border-bottom-color: var(--sb-primary);
-}
 }
 
 [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {
@@ -291,19 +282,33 @@ h4,
   color: inherit;
 }
 
-.st-key-app-brand-nav {
-  align-items: flex-end;
-  gap: 16px;
+/* Header row: burger, brand and the primary action on one line. */
+.st-key-app-header {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
 }
 
-.st-key-app-nav {
-  align-items: flex-end;
-  gap: 24px;
+.st-key-app-header > [data-testid="stElementContainer"] {
+  flex: 0 0 auto;
 }
 
-.st-key-app-nav [data-testid="stPageLink"],
-.st-key-nav-active [data-testid="stPageLink"],
-[class*="st-key-nav-"] [data-testid="stPageLink"] {
+/* The primary action takes the remaining width and right-aligns itself. */
+.st-key-app-header > [data-testid="stElementContainer"]:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.st-key-app-header > [data-testid="stElementContainer"]:last-child [data-testid="stButton"] {
+  display: flex;
+  justify-content: flex-end;
+  width: auto;
+}
+
+.st-key-app-header > [data-testid="stElementContainer"]:last-child
+  [data-testid="stBaseButton-primary"] {
   width: auto;
 }
 
@@ -313,6 +318,49 @@ h4,
   border: none;
   box-shadow: none;
   padding: 0;
+}
+
+/* Burger trigger: square icon button, no label. */
+.st-key-app-menu [data-testid="stPopoverButton"] {
+  padding: 0;
+  width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  border-radius: var(--sb-radius-md);
+}
+
+.st-key-app-menu [data-testid="stPopoverButton"] p {
+  display: none;
+}
+
+/* Menu panel: one column of full-width rows. */
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
+  gap: 2px;
+}
+
+[data-testid="stPopoverBody"] [data-testid="stPageLink"],
+[data-testid="stPopoverBody"] [data-testid="stElementContainer"] {
+  width: 100%;
+}
+
+[data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] {
+  width: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
+  padding: 9px 12px;
+  min-height: 40px;
+}
+
+[data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"]:hover {
+  background: var(--sb-primary-soft);
+  border-color: transparent;
+  color: var(--sb-primary);
+}
+
+.stMarkdown .sb-menu-divider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--sb-outline-variant);
 }
 
 /* --------------------------------------------------------------------------
@@ -736,36 +784,49 @@ h4,
   border: 1px solid var(--sb-outline-variant);
   border-radius: var(--sb-radius-lg);
   box-shadow: var(--sb-shadow-card);
-  padding: 0 24px;
+  padding: 6px 24px;
   gap: 0;
 }
 
-/* Each ledger line is an st.columns row divided by a hairline. */
-.st-key-bill-ledger [data-testid="stHorizontalBlock"] {
-  gap: 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--sb-outline-variant);
-  align-items: center;
-  transition: background-color 120ms ease-out;
+/* The global vertical-block rhythm must not add space between ledger rows. */
+.st-key-bill-ledger > [data-testid="stVerticalBlock"] {
+  gap: 0;
 }
 
-.st-key-bill-ledger [data-testid="stHorizontalBlock"]:last-of-type {
+/* Each ledger line is one flex row divided by a hairline. */
+.st-key-bill-ledger [class*="st-key-bill-row-"] {
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--sb-outline-variant);
+}
+
+.st-key-bill-ledger [class*="st-key-bill-row-"]:last-child {
   border-bottom: none;
 }
 
-.st-key-bill-ledger [data-testid="stElementContainer"] {
-  width: auto;
+/* Left column: title on top, meta underneath. */
+.st-key-bill-ledger [class*="st-key-bill-main-"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
 }
 
-/* Ledger title links read as plain text until hovered. */
-.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] {
+/* Streamlit gives page links a negative vertical margin; flatten it so the
+   title and the badge share the same top edge. */
+.st-key-bill-ledger [class*="st-key-bill-main-"] > [data-testid="stElementContainer"] {
+  margin: 0;
+}
+
+/* Title link reads as a heading, not a nav tab. */
+.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a {
   padding: 0;
   border-bottom: none;
   color: var(--sb-secondary);
 }
 
-/* Bill row typography: link, meta, status and amount share one baseline grid. */
-.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {
+.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a p {
   font-family: var(--sb-display);
   font-size: 18px;
   font-weight: 600;
@@ -773,25 +834,144 @@ h4,
   color: inherit;
 }
 
-.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover,
-.st-key-bill-ledger [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"]:hover p {
+.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a:hover,
+.st-key-bill-ledger [class*="st-key-bill-main-"] [data-testid="stPageLink"] a:hover p {
   color: var(--sb-primary);
   border-bottom-color: transparent;
 }
 
-.st-key-bill-ledger .sb-subtitle {
+.st-key-bill-ledger .sb-bill-row__meta {
+  margin: 0;
+  font-family: var(--sb-body);
   font-size: 13px;
   line-height: 18px;
+  color: var(--sb-on-surface-variant);
 }
 
-/* Status pill and amount hug the right edge of the row. */
-.st-key-bill-ledger .sb-badge {
-  vertical-align: middle;
+/* Right column: status pill stacked above the amount, both right-aligned. */
+.st-key-bill-ledger [class*="st-key-bill-side-"] {
+  flex: 0 0 auto;
+  text-align: right;
+  align-items: flex-end;
+  gap: 4px;
 }
 
-.st-key-bill-ledger .sb-title.sb-money {
+.st-key-bill-ledger .sb-bill-row__amount {
+  margin: 0;
+  font-family: var(--sb-display);
   font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
   letter-spacing: -0.1px;
+  color: var(--sb-secondary);
+}
+
+.st-key-bill-ledger .sb-bill-row__amount--muted {
+  font-weight: 500;
+  color: var(--sb-on-surface-variant);
+}
+
+/* Referral ledger: same row anatomy as the bill ledger. */
+.st-key-referral-ledger {
+  background: var(--sb-surface-container);
+  border: 1px solid var(--sb-outline-variant);
+  border-radius: var(--sb-radius-lg);
+  box-shadow: var(--sb-shadow-card);
+  padding: 6px 24px;
+  gap: 0;
+}
+
+.st-key-referral-ledger > [data-testid="stVerticalBlock"] {
+  gap: 0;
+}
+
+.st-key-referral-ledger [class*="st-key-referral-row-"] {
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--sb-outline-variant);
+}
+
+.st-key-referral-ledger [class*="st-key-referral-row-"]:last-child {
+  border-bottom: none;
+}
+
+.st-key-referral-ledger [class*="st-key-referral-main-"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+.st-key-referral-ledger [class*="st-key-referral-main-"] > [data-testid="stElementContainer"] {
+  margin: 0;
+}
+
+.st-key-referral-ledger .sb-bill-row__title {
+  margin: 0;
+  font-family: var(--sb-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--sb-secondary);
+}
+
+.st-key-referral-ledger .sb-bill-row__meta {
+  margin: 0;
+  font-family: var(--sb-body);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sb-on-surface-variant);
+}
+
+.st-key-referral-ledger [class*="st-key-referral-side-"] {
+  flex: 0 0 auto;
+  text-align: right;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.st-key-referral-ledger .sb-bill-row__amount {
+  margin: 0;
+  font-family: var(--sb-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.1px;
+  color: var(--sb-secondary);
+}
+
+.st-key-referral-ledger .sb-bill-row__amount--muted {
+  font-weight: 500;
+  color: var(--sb-on-surface-variant);
+}
+
+/* Streamlit pulls the last markdown block up by 16px, which collapses the
+   amount box and lets the toggle button overlap it. Keep the real height. */
+.st-key-bill-ledger [class*="st-key-bill-side-"] [data-testid="stMarkdownContainer"],
+.st-key-referral-ledger [class*="st-key-referral-side-"] [data-testid="stMarkdownContainer"] {
+  margin-bottom: 0;
+}
+
+/* Code + copy button share one line so the row stays as short as a bill row. */
+.st-key-referral-ledger [class*="st-key-referral-code-"],
+.st-key-referral-ledger [class*="st-key-joined-amount-"] {
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.st-key-referral-ledger [class*="st-key-referral-code-"] [data-testid="stElementContainer"],
+.st-key-referral-ledger [class*="st-key-joined-amount-"] [data-testid="stElementContainer"] {
+  margin: 0;
+}
+
+.st-key-referral-ledger [class*="st-key-referral-code-"] [data-testid="stButton"] button,
+.st-key-referral-ledger [class*="st-key-joined-amount-"] [data-testid="stButton"] button {
+  min-height: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 /* Hide the empty label slot above the search field and filter row. */
@@ -1067,7 +1247,37 @@ h4,
 
 @media (max-width: 720px) {
   [data-testid="stMainBlockContainer"] {
-    padding: 20px 16px 56px;
+    padding: 20px 16px 96px;
+  }
+
+  .st-key-app-header {
+    gap: 10px;
+  }
+
+  /* Float the primary action at the bottom of the viewport on mobile only.
+     It leaves the header flow, so the header keeps just the burger + brand. */
+  .st-key-app-header > [data-testid="stElementContainer"]:last-child {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 16px;
+    z-index: 1000;
+    flex: none;
+    width: auto;
+    display: block;
+  }
+
+  .st-key-app-header > [data-testid="stElementContainer"]:last-child [data-testid="stButton"] {
+    display: block;
+    width: 100%;
+  }
+
+  .st-key-app-header > [data-testid="stElementContainer"]:last-child
+    [data-testid="stBaseButton-primary"] {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 16px;
+    box-shadow: 0 10px 26px -8px rgba(27, 78, 88, 0.55);
   }
 
   .sb-brand {

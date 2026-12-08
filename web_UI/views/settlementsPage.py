@@ -5,11 +5,19 @@ Mirrors Design/splitbill_settlement_tracker/code.html.
 
 from __future__ import annotations
 
+import importlib
+
 import streamlit as st
 
 import data
 import services
 import ui
+
+# Streamlit keeps imported modules in sys.modules across reruns and only
+# re-executes page scripts, so a server started before a services helper was
+# added still holds the old module. Reload it once when the API is missing.
+if not hasattr(services, "list_bills_for_user"):
+    services = importlib.reload(services)
 
 ui.require_login()
 ui.material_icons()
@@ -22,7 +30,7 @@ ui.user_bar(user)
 # Bill selector
 # ---------------------------------------------------------------
 try:
-    bills = services.list_bills_for_owner(user["id"])
+    bills = services.list_bills_for_user(user["id"])
 except Exception as err:  # noqa: BLE001
     st.error(f"Could not load your bills: {err}")
     st.stop()

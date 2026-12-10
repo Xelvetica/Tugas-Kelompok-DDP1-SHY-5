@@ -83,8 +83,8 @@ Form Streamlit → `session_state` → `services.py` → `logic.py` (perhitungan
 1. Clone repositori, lalu masuk ke folder proyek.
 
    ```bash
-   git clone <URL-repositori>
-   cd <nama-folder>
+   git clone https://github.com/Xelvetica/Tugas-Kelompok-DDP1-SHY-5.git
+   cd Tugas-Kelompok-DDP1-SHY-5
    ```
 
 2. (Opsional) Buat virtual environment.
@@ -95,10 +95,11 @@ Form Streamlit → `session_state` → `services.py` → `logic.py` (perhitungan
    source .venv/bin/activate     # macOS / Linux
    ```
 
-3. Pasang dependensi.
+3. Pasang dependensi dari folder web_UI.
 
    ```bash
-   pip install streamlit pymysql certifi
+   cd Tugas-Kelompok-DDP1-SHY-5\web_UI
+   pip install -r requirements.txt
    ```
 
 ## Konfigurasi Database

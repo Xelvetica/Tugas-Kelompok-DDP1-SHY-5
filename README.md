@@ -32,46 +32,46 @@ Jika dihitung manual, pembagian rentan salah, memakan waktu, dan bisa memicu per
 ## Struktur Proyek
 ```
 ├── .vscode/
-|   └── settings.json        # pengaturan editor VS Code
+|   └── settings.json                             # pengaturan editor VS Code
 ├── database/
-│   ├── schema_mysql.sql     # struktur tabel
-│   ├── seed.sql             # data awal
-│   └── restaurants.sql      # data restoran
+│   ├── schema_mysql.sql                          # struktur tabel
+│   ├── seed.sql                                  # data awal
+│   └── restaurants.sql                           # data restoran
 ├── splitbill logic/
-│   ├── logic.py             # perhitungan pembagian
-│   └── test_logic.py        # unit test
+│   ├── logic.py                                  # perhitungan pembagian
+│   └── test_logic.py                             # unit test
 ├── web_UI/
 │   ├── .streamlit/
-|   |   └── config.toml      # token tema (warna, font)
-│   ├── Design/              # rancangan tampilan
+|   |   └── config.toml                           # token tema (warna, font)
+│   ├── Design/                                   # rancangan tampilan
 |   |   ├── splitbill_bills_home/
-|   |   |   └── code.html    # mockup halaman Bills
+|   |   |   └── code.html                         # mockup halaman Bills
 |   |   ├── splitbill_bills_home_refined/
-|   |   |   └── code.html    # revisi mockup halaman Bills
+|   |   |   └── code.html                         # revisi mockup halaman Bills
 |   |   ├── splitbill_record_split_bill/
-|   |   |   └── code.html    # mockup halaman Record Bill
+|   |   |   └── code.html                         # mockup halaman Record Bill
 |   |   └── splitbill_settlement_tracker/
 |   |       └── splitbill_design_system (1).md    # panduan desain
-│   ├── static/              # file font Circular Std
+│   ├── static/                                   # file font Circular Std
 |   |   ├── CircularStd-Bold.otf
 |   |   ├── CiruclarStd-Book.otf
 |   |   └── CircularStd-Medium.otf
-│   └── views/               # halaman aplikasi
-│   │   ├── homePage.py               # Bills (dashboard)
-│   │   ├── loginPage.py              # Sign In / Login
-│   │   ├── referralPage.py           # Referral
-│   │   ├── settlementsPage.py        # Settlements
-│   ├── DESIGN_PLAN.md                # rencana desain
-│   ├── requirements.txt              # daftar dependensi
-│   ├── splitbill_app.py              # titik masuk aplikasi
-│   ├── style.css                     # gaya tampilan
-│   └── ui.py                         # komponen visual
-├── .gitignore
+│   └── views/                                    # halaman aplikasi
+│   │   ├── homePage.py                           # Bills (dashboard)
+│   │   ├── loginPage.py                          # Sign In / Login
+│   │   ├── referralPage.py                       # Referral
+│   │   └── settlementsPage.py                    # Settlements
+│   ├── DESIGN_PLAN.md                            # rencana desain
+│   ├── requirements.txt                          # daftar dependensi
+│   ├── splitbill_app.py                          # titik masuk aplikasi
+│   ├── style.css                                 # gaya tampilan
+│   └── ui.py                                     # komponen visual
+├── .gitignore 
 ├── PRD.md
 ├── README.md
-├── data.py                  # akses database
-├── import_sql.py            # import SQL ke database
-└── services.py              # penghubung UI, logic, dan data
+├── data.py                                       # akses database
+├── import_sql.py                                 # import SQL ke database
+└── services.py                                   # penghubung UI, logic, dan data
 
 ```
 

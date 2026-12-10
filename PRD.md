@@ -589,9 +589,9 @@ Status legend: ✅ implemented and verified · ⚠️ partial or defective · �
 | D-2 | Medium | An item naming a non-participant raises `KeyError` instead of a clear `ValueError` | FR-4.4 |
 | D-23 | Medium | `referral_codes` and `referrals` exist in the live database but not in `database/schema_mysql.sql`, and no code reads them. A fresh import silently lacks them | NFR-9 |
 | D-24 | Medium | `README.md` contains only the repository title; no install, run, or database-setup instructions | NFR-9 |
-| D-25 | Medium | `web_UI/views/canteenlistPage.py` is tracked as an empty file and is not registered in `st.navigation`; the deferred Canteen Picker has no reachable page | FR-8 |
-| D-7 | Low | `main.py` imports `logic` from `database`, which does not exist (`ImportError`) | NFR-9 |
-| D-10 | Low | `__pycache__/*.pyc` and `desktop.ini` are tracked in git | NFR-9 |
+| D-25 | Medium | ~~`web_UI/views/canteenlistPage.py` is tracked as an empty file~~ — **resolved**: the empty placeholder was removed; the Canteen Picker page is still unimplemented (FR-8) | FR-8 |
+| D-7 | Low | ~~`main.py` imports `logic` from `database`~~ — **resolved**: the broken `main.py` stub was removed; the entry point is `web_UI/splitbill_app.py` | NFR-9 |
+| D-10 | Low | ~~`__pycache__/*.pyc` and `desktop.ini` are tracked in git~~ — **resolved**: untracked and deleted; `.gitignore` now covers build artifacts and OS/editor noise | NFR-9 |
 | D-26 | Low | `services.find_bill_by_code` and `services.get_bill_participants` are unused; `data.create_bill`, `data.add_item`, `data.set_item_shares`, `data.save_settlements`, `data.list_history`, `data.list_restaurants`, and `ui.section_note` are dead code | — |
 | D-27 | Low | `data.py` opens with a `login_or_register_user` definition above its imports, and its docstring ends with the stray line `UPDATE: ada referral code yash` | — |
 

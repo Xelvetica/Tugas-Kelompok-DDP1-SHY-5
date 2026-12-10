@@ -158,7 +158,7 @@ if joined:
         '<p class="sb-eyebrow" style="margin-top:6px;">Bills you joined</p>',
         unsafe_allow_html=True,
     )
-    with st.container(key="referral-ledger"):
+    with st.container(key="referral-ledger-joined"):
         for bill in joined:
             people = int(bill["num_participants"] or 0)
             status_html = (

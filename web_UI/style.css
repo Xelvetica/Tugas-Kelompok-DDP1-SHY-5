@@ -871,8 +871,10 @@ h4,
   color: var(--sb-on-surface-variant);
 }
 
-/* Referral ledger: same row anatomy as the bill ledger. */
-.st-key-referral-ledger {
+/* Referral ledger: same row anatomy as the bill ledger. Two ledgers exist on
+   the page (shared bills and joined bills), so both keys are styled here. */
+.st-key-referral-ledger,
+.st-key-referral-ledger-joined {
   background: var(--sb-surface-container);
   border: 1px solid var(--sb-outline-variant);
   border-radius: var(--sb-radius-lg);
@@ -881,11 +883,13 @@ h4,
   gap: 0;
 }
 
-.st-key-referral-ledger > [data-testid="stVerticalBlock"] {
+.st-key-referral-ledger > [data-testid="stVerticalBlock"],
+.st-key-referral-ledger-joined > [data-testid="stVerticalBlock"] {
   gap: 0;
 }
 
-.st-key-referral-ledger [class*="st-key-referral-row-"] {
+.st-key-referral-ledger [class*="st-key-referral-row-"],
+.st-key-referral-ledger-joined [class*="st-key-joined-row-"] {
   align-items: center;
   gap: 24px;
   margin: 0;
@@ -893,21 +897,25 @@ h4,
   border-bottom: 1px solid var(--sb-outline-variant);
 }
 
-.st-key-referral-ledger [class*="st-key-referral-row-"]:last-child {
+.st-key-referral-ledger [class*="st-key-referral-row-"]:last-child,
+.st-key-referral-ledger-joined [class*="st-key-joined-row-"]:last-child {
   border-bottom: none;
 }
 
-.st-key-referral-ledger [class*="st-key-referral-main-"] {
+.st-key-referral-ledger [class*="st-key-referral-main-"],
+.st-key-referral-ledger-joined [class*="st-key-joined-main-"] {
   flex: 1 1 auto;
   min-width: 0;
   gap: 3px;
 }
 
-.st-key-referral-ledger [class*="st-key-referral-main-"] > [data-testid="stElementContainer"] {
+.st-key-referral-ledger [class*="st-key-referral-main-"] > [data-testid="stElementContainer"],
+.st-key-referral-ledger-joined [class*="st-key-joined-main-"] > [data-testid="stElementContainer"] {
   margin: 0;
 }
 
-.st-key-referral-ledger .sb-bill-row__title {
+.st-key-referral-ledger .sb-bill-row__title,
+.st-key-referral-ledger-joined .sb-bill-row__title {
   margin: 0;
   font-family: var(--sb-display);
   font-size: 18px;
@@ -916,7 +924,8 @@ h4,
   color: var(--sb-secondary);
 }
 
-.st-key-referral-ledger .sb-bill-row__meta {
+.st-key-referral-ledger .sb-bill-row__meta,
+.st-key-referral-ledger-joined .sb-bill-row__meta {
   margin: 0;
   font-family: var(--sb-body);
   font-size: 13px;
@@ -924,14 +933,16 @@ h4,
   color: var(--sb-on-surface-variant);
 }
 
-.st-key-referral-ledger [class*="st-key-referral-side-"] {
+.st-key-referral-ledger [class*="st-key-referral-side-"],
+.st-key-referral-ledger-joined [class*="st-key-joined-side-"] {
   flex: 0 0 auto;
   text-align: right;
   align-items: flex-end;
   gap: 4px;
 }
 
-.st-key-referral-ledger .sb-bill-row__amount {
+.st-key-referral-ledger .sb-bill-row__amount,
+.st-key-referral-ledger-joined .sb-bill-row__amount {
   margin: 0;
   font-family: var(--sb-display);
   font-size: 17px;
@@ -941,7 +952,8 @@ h4,
   color: var(--sb-secondary);
 }
 
-.st-key-referral-ledger .sb-bill-row__amount--muted {
+.st-key-referral-ledger .sb-bill-row__amount--muted,
+.st-key-referral-ledger-joined .sb-bill-row__amount--muted {
   font-weight: 500;
   color: var(--sb-on-surface-variant);
 }
@@ -949,25 +961,26 @@ h4,
 /* Streamlit pulls the last markdown block up by 16px, which collapses the
    amount box and lets the toggle button overlap it. Keep the real height. */
 .st-key-bill-ledger [class*="st-key-bill-side-"] [data-testid="stMarkdownContainer"],
-.st-key-referral-ledger [class*="st-key-referral-side-"] [data-testid="stMarkdownContainer"] {
+.st-key-referral-ledger [class*="st-key-referral-side-"] [data-testid="stMarkdownContainer"],
+.st-key-referral-ledger-joined [class*="st-key-joined-side-"] [data-testid="stMarkdownContainer"] {
   margin-bottom: 0;
 }
 
 /* Code + copy button share one line so the row stays as short as a bill row. */
 .st-key-referral-ledger [class*="st-key-referral-code-"],
-.st-key-referral-ledger [class*="st-key-joined-amount-"] {
+.st-key-referral-ledger-joined [class*="st-key-joined-amount-"] {
   align-items: center;
   gap: 6px;
   margin: 0;
 }
 
 .st-key-referral-ledger [class*="st-key-referral-code-"] [data-testid="stElementContainer"],
-.st-key-referral-ledger [class*="st-key-joined-amount-"] [data-testid="stElementContainer"] {
+.st-key-referral-ledger-joined [class*="st-key-joined-amount-"] [data-testid="stElementContainer"] {
   margin: 0;
 }
 
 .st-key-referral-ledger [class*="st-key-referral-code-"] [data-testid="stButton"] button,
-.st-key-referral-ledger [class*="st-key-joined-amount-"] [data-testid="stButton"] button {
+.st-key-referral-ledger-joined [class*="st-key-joined-amount-"] [data-testid="stButton"] button {
   min-height: 0;
   padding: 2px 8px;
   font-size: 12px;

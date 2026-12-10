@@ -32,6 +32,8 @@ Jika dihitung manual, pembagian rentan salah, memakan waktu, dan bisa memicu per
 ## Struktur Proyek
 ```
 .
+├── .vscode/
+|   └── settings.json
 ├── database/
 │   ├── schema_mysql.sql     # struktur tabel
 │   ├── seed.sql             # data awal
@@ -41,15 +43,30 @@ Jika dihitung manual, pembagian rentan salah, memakan waktu, dan bisa memicu per
 │   └── test_logic.py        # unit test
 ├── web_UI/
 │   ├── .streamlit/config.toml
-│   ├── static/              # font
-│   ├── views/               # halaman aplikasi
+|   |   └── config.toml
 │   ├── Design/              # rancangan tampilan
-│   ├── splitbill_app.py     # titik masuk aplikasi
-│   ├── ui.py                # komponen visual
-│   └── style.css
+|   |   ├── splitbill_bills_home/
+|   |   |   └── code.html
+|   |   ├── splitbill_bills_home_refined/
+|   |   |   └── code.html
+|   |   ├── splitbill_record_split_bill/
+|   |   |   └── code.html
+|   |   └── splitbill_settlement_tracker/
+|   |       └── splitbill_design_system (1).md
+│   ├── static/              # font
+│   └── views/               # halaman aplikasi
+|       ├── DESIGN_PLAN.md
+|       ├── requirements.txt
+|       ├── splitbill_app.py     # titik masuk aplikasi
+|       ├── style.css
+|       └── ui.py                # komponen visual
+├── .gitignore
+├── PRD.md
+├── README.md
 ├── data.py                  # akses database
-├── services.py              # penghubung UI, logic, dan data
-└── import_sql.py            # import SQL ke database
+├── import_sql.py            # import SQL ke database
+└── services.py              # penghubung UI, logic, dan data
+
 ```
 
 ## Alur Data

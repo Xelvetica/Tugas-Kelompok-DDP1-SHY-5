@@ -31,9 +31,8 @@ Jika dihitung manual, pembagian rentan salah, memakan waktu, dan bisa memicu per
 
 ## Struktur Proyek
 ```
-.
 ├── .vscode/
-|   └── settings.json
+|   └── settings.json        # pengaturan editor VS Code
 ├── database/
 │   ├── schema_mysql.sql     # struktur tabel
 │   ├── seed.sql             # data awal
@@ -42,24 +41,31 @@ Jika dihitung manual, pembagian rentan salah, memakan waktu, dan bisa memicu per
 │   ├── logic.py             # perhitungan pembagian
 │   └── test_logic.py        # unit test
 ├── web_UI/
-│   ├── .streamlit/config.toml
-|   |   └── config.toml
+│   ├── .streamlit/
+|   |   └── config.toml      # token tema (warna, font)
 │   ├── Design/              # rancangan tampilan
 |   |   ├── splitbill_bills_home/
-|   |   |   └── code.html
+|   |   |   └── code.html    # mockup halaman Bills
 |   |   ├── splitbill_bills_home_refined/
-|   |   |   └── code.html
+|   |   |   └── code.html    # revisi mockup halaman Bills
 |   |   ├── splitbill_record_split_bill/
-|   |   |   └── code.html
+|   |   |   └── code.html    # mockup halaman Record Bill
 |   |   └── splitbill_settlement_tracker/
-|   |       └── splitbill_design_system (1).md
-│   ├── static/              # font
+|   |       └── splitbill_design_system (1).md    # panduan desain
+│   ├── static/              # file font Circular Std
+|   |   ├── CircularStd-Bold.otf
+|   |   ├── CiruclarStd-Book.otf
+|   |   └── CircularStd-Medium.otf
 │   └── views/               # halaman aplikasi
-|       ├── DESIGN_PLAN.md
-|       ├── requirements.txt
-|       ├── splitbill_app.py     # titik masuk aplikasi
-|       ├── style.css
-|       └── ui.py                # komponen visual
+│   │   ├── homePage.py               # Bills (dashboard)
+│   │   ├── loginPage.py              # Sign In / Login
+│   │   ├── referralPage.py           # Referral
+│   │   ├── settlementsPage.py        # Settlements
+│   ├── DESIGN_PLAN.md                # rencana desain
+│   ├── requirements.txt              # daftar dependensi
+│   ├── splitbill_app.py              # titik masuk aplikasi
+│   ├── style.css                     # gaya tampilan
+│   └── ui.py                         # komponen visual
 ├── .gitignore
 ├── PRD.md
 ├── README.md
@@ -105,11 +111,9 @@ Form Streamlit → `session_state` → `services.py` → `logic.py` (perhitungan
 ## Konfigurasi Database
 
 ### Lokal (XAMPP)
-
 Jalankan MySQL dari XAMPP Control Panel. Pengaturan bawaan aplikasi sudah sesuai (`localhost:3306`, user `root`, tanpa password, database `splitbill`).
 
 ### Cloud (TiDB)
-
 Isi file `.env` dengan data koneksi dari TiDB Cloud. Jangan commit file ini ke GitHub.
 
 ```env

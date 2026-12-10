@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-import data
+import services
 import logic
 import ui
 
@@ -307,7 +307,7 @@ shares: dict[str, int] = {}
 
 if state.draft_items:
     try:
-        totals = logic.hitung_total(logic_items, state.draft_tax, state.draft_service)
+        totals = services.hitung_total(logic_items, state.draft_tax, state.draft_service)
         if state.draft_mode == "Bagi Rata":
             shares = logic.bagi_rata(totals["grand_total"], participants)
         else:
@@ -412,7 +412,7 @@ if save_clicked:
     elif error_message:
         st.error(error_message)
     else:
-        code, failure = data.save_full_bill(
+        code, failure = services.save_full_bill(
             owner_id=user["id"],
             title=state.draft_title.strip(),
             participant_names=participants,

@@ -41,6 +41,7 @@ login_view = st.Page("views/loginPage.py", title="Sign In", url_path="sign-in")
 home_view = st.Page("views/homePage.py", title="Bills", url_path="bills")
 record_view = st.Page("views/splitbillPage.py", title="Record Bill", url_path="record")
 settle_view = st.Page("views/settlementsPage.py", title="Settlements", url_path="settlements")
+referral_view = st.Page("views/referralPage.py", title="Referral", url_path="referral")
 
 # Every page stays registered so st.switch_page() can reach it from any state;
 # each view guards its own access and the navigation chrome stays hidden.
@@ -49,10 +50,11 @@ if st.session_state.logged_in:
         st.Page("views/homePage.py", title="Bills", url_path="bills", default=True),
         st.Page("views/splitbillPage.py", title="Record Bill", url_path="record"),
         st.Page("views/settlementsPage.py", title="Settlements", url_path="settlements"),
+        st.Page("views/referralPage.py", title="Referral", url_path="referral"),
         login_view,
     ]
 else:
-    pages = [login_view, home_view, record_view, settle_view]
+    pages = [login_view, home_view, record_view, settle_view, referral_view]
 
 page = st.navigation(pages, position="hidden")
 page.run()
